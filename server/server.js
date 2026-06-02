@@ -12,7 +12,7 @@ const fs = require('fs');
 const multer = require('multer');
 
 const app = express();
-const PORT = process.env.PORT || 4000;
+const PORT = process.env.PORT || 4040;
 
 // ─── Paths ────────────────────────────────────────────────
 const ROOT_DIR = path.join(__dirname, '..');
@@ -797,8 +797,8 @@ app.post('/api/admin/events', checkAdmin, (req, res) => {
 
   try {
     const events = JSON.parse(fs.readFileSync(EVENTS_FILE, 'utf8'));
-    const parsedFeatures = Array.isArray(features) 
-      ? features 
+    const parsedFeatures = Array.isArray(features)
+      ? features
       : (features ? String(features).split('\n').map(f => f.trim()).filter(Boolean) : []);
 
     if (id) {

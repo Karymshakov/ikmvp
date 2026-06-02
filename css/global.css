@@ -957,3 +957,159 @@ h5 {
     grid-template-columns: 1fr;
   }
 }
+
+/* ─── CUSTOM SELECT SYSTEM ─────────────────────────────────── */
+.custom-select-container {
+  position: relative;
+  width: 100%;
+  display: inline-block;
+  font-family: var(--font-body, 'Inter', sans-serif);
+}
+
+.custom-select-trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0.8rem 1.1rem;
+  border: 1.5px solid rgba(0, 0, 0, 0.12);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--color-white, #fff);
+  color: var(--color-text, #1C2B35);
+  font-size: var(--fs-base, 16px);
+  cursor: pointer;
+  outline: none;
+  transition: border-color var(--transition-fast, 0.15s), box-shadow var(--transition-fast, 0.15s);
+  user-select: none;
+}
+
+.custom-select-trigger:focus,
+.custom-select-container.open .custom-select-trigger {
+  border-color: var(--color-teal, #4E8B8B);
+  box-shadow: 0 0 0 3px rgba(78, 139, 139, 0.15);
+}
+
+.custom-select-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition-base, 0.3s) cubic-bezier(0.4, 0, 0.2, 1);
+  color: var(--color-text-muted, #6B8090);
+}
+
+.custom-select-container.open .custom-select-arrow {
+  transform: rotate(180deg);
+}
+
+/* Options Dropdown */
+.custom-select-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  margin-top: 6px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: var(--radius-sm, 6px);
+  box-shadow: var(--shadow-md, 0 8px 32px rgba(0,0,0,0.12));
+  z-index: 9999;
+  max-height: 240px;
+  overflow-y: auto;
+  opacity: 0;
+  transform: translateY(-8px) scaleY(0.95);
+  transform-origin: top;
+  pointer-events: none;
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.custom-select-container.open .custom-select-dropdown {
+  opacity: 1;
+  transform: translateY(0) scaleY(1);
+  pointer-events: auto;
+}
+
+/* Custom Scrollbar for Dropdown */
+.custom-select-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-select-dropdown::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-select-dropdown::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+}
+.custom-select-dropdown::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.custom-select-option {
+  padding: 0.8rem 1.2rem;
+  font-size: var(--fs-base, 16px);
+  color: var(--color-text, #1C2B35);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, padding-left 0.15s ease;
+  user-select: none;
+}
+
+.custom-select-option:hover,
+.custom-select-option.focus {
+  background: rgba(78, 139, 139, 0.1);
+  color: var(--color-primary, #1A3A4A);
+  padding-left: 1.4rem;
+}
+
+.custom-select-option.active {
+  background: var(--color-teal, #4E8B8B);
+  color: var(--color-white, #fff);
+  font-weight: 600;
+}
+
+/* --- DARK THEME OVERRIDES --- */
+.custom-select-container--dark .custom-select-trigger {
+  background: rgba(13, 30, 40, 0.8);
+  border-color: var(--color-border, rgba(255, 255, 255, 0.08));
+  color: var(--color-white, #fff);
+}
+
+.custom-select-container--dark .custom-select-trigger:focus,
+.custom-select-container--dark.open .custom-select-trigger {
+  border-color: var(--color-accent, #EF9206);
+  box-shadow: 0 0 0 3px rgba(239, 146, 6, 0.2);
+}
+
+.custom-select-container--dark .custom-select-arrow {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.custom-select-container--dark .custom-select-dropdown {
+  background: rgba(13, 30, 40, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: var(--color-border, rgba(255, 255, 255, 0.08));
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.custom-select-container--dark .custom-select-dropdown::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+}
+.custom-select-container--dark .custom-select-dropdown::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.custom-select-container--dark .custom-select-option {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.custom-select-container--dark .custom-select-option:hover,
+.custom-select-container--dark .custom-select-option.focus {
+  background: rgba(239, 146, 6, 0.15);
+  color: var(--color-white, #fff);
+  padding-left: 1.4rem;
+}
+
+.custom-select-container--dark .custom-select-option.active {
+  background: var(--color-accent, #EF9206);
+  color: var(--color-bg-dark, #0D1E28);
+  font-weight: 600;
+}
