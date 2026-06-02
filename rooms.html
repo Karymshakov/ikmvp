@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Номера Nomad Camp — три категории: Twin, Queen, Комфорт. Комфортное проживание на берегу Иссык-Куля. Завтраки, Wi-Fi, кондиционер.">
+  <title>Номера | Nomad Camp — Отель на Иссык-Куле</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/pages/rooms.css">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏕</text></svg>">
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header header-solid" id="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="index.html" class="header-logo" aria-label="Nomad Camp — главная">
+          <img src="css/media/logo.jpg" alt="Nomad Camp" class="header-logo-img">
+        </a>
+        <nav class="header-nav">
+          <a href="rooms.html">Номера</a>
+          <a href="sport.html">Спорт</a>
+          <a href="kids.html">Семьям</a>
+          <a href="events.html">Мероприятия</a>
+          <a href="corporate.html">Корпоративным</a>
+          <a href="programs.html">Программы</a>
+          <a href="about.html">Об отеле</a>
+          <a href="contacts.html">Контакты</a>
+        </nav>
+        <div class="header-right">
+          <a href="index.html#booking" class="btn btn-primary btn-sm header-book-btn">Забронировать</a>
+        </div>
+        <button class="header-burger" id="header-burger" aria-label="Открыть меню" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <nav class="mobile-nav" id="mobile-nav">
+    <a href="rooms.html">Номера</a>
+    <a href="sport.html">Спортивный комплекс</a>
+    <a href="kids.html">Семейный отдых</a>
+    <a href="events.html">Мероприятия</a>
+    <a href="corporate.html">Корпоративным</a>
+    <a href="programs.html">Программы</a>
+    <a href="about.html">Об отеле</a>
+    <a href="contacts.html">Контакты</a>
+    <div class="mobile-nav-contacts">
+      <a href="tel:+996700000000">+996 700 000 000</a>
+      <a href="index.html#booking" class="btn btn-primary" style="margin-top:1rem;">Забронировать</a>
+    </div>
+  </nav>
+
+  <!-- INNER HERO -->
+  <div class="inner-hero rooms-hero" aria-label="Страница номеров">
+    <div class="inner-hero-bg-placeholder" aria-hidden="true"></div>
+    <!-- ЗАМЕНИТЕ: <img src="images/rooms/hero-rooms.jpg" alt="Номера Nomad Camp" class="inner-hero-bg"> -->
+    <div class="container">
+      <div class="inner-hero-content">
+        <nav class="breadcrumb" aria-label="Навигационная цепочка">
+          <a href="index.html">Главная</a>
+          <span class="breadcrumb-sep" aria-hidden="true">→</span>
+          <span class="breadcrumb-current">Номера</span>
+        </nav>
+        <h1 class="inner-hero-title">Номера</h1>
+        <p class="inner-hero-desc">Три категории для разных форматов отдыха. Всё необходимое для комфортного пребывания.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ОСНАЩЕНИЕ КАЖДОГО НОМЕРА -->
+  <section class="section" aria-labelledby="amenities-title">
+    <div class="container">
+      <div class="section-header section-header--center">
+        <div class="section-tag fade-up">Стандартно во всех номерах</div>
+        <h2 class="section-title fade-up fade-up-delay-1" id="amenities-title">Оснащение</h2>
+      </div>
+      <div class="about-features fade-up"
+        style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;max-width:900px;margin:0 auto;">
+        <div class="about-feature">
+          <div class="about-feature-icon">🌐</div>
+          <div>
+            <div class="about-feature-title">Бесплатный Wi-Fi</div>
+            <div class="about-feature-text">Высокоскоростной интернет</div>
+          </div>
+        </div>
+        <div class="about-feature">
+          <div class="about-feature-icon">❄️</div>
+          <div>
+            <div class="about-feature-title">Кондиционер</div>
+            <div class="about-feature-text">Климат-контроль</div>
+          </div>
+        </div>
+        <div class="about-feature">
+          <div class="about-feature-icon">🚿</div>
+          <div>
+            <div class="about-feature-title">Ванная комната</div>
+            <div class="about-feature-text">Душ, халаты, тапочки</div>
+          </div>
+        </div>
+        <div class="about-feature">
+          <div class <div class="about-feature">
+            <div class="about-feature-icon">🧹</div>
+            <div>
+              <div class="about-feature-title">Уборка</div>
+              <div class="about-feature-text">Ежедневная уборка</div>
+            </div>
+          </div>
+        </div>
+      </div>
+  </section>
+
+  <!-- КАТЕГОРИИ НОМЕРОВ -->
+  <section class="rooms-page-section" aria-labelledby="rooms-list-title">
+    <div class="container">
+      <div class="rooms-page-grid">
+        <!-- СТАНДАРТ TWIN -->
+        <div class="room-block fade-up" id="twin">
+          <div class="room-block-gallery">
+            <div class="gallery-main"><img src="./css/media/nomadsPic/twin1.jpg"></div>
+            <div class="gallery-sub"><img src="./css/media/nomadsPic/twin2.jpg"></div>
+            <div class="gallery-sub"><img src="./css/media/nomadsPic/twin3.jpg"></div>
+          </div>
+          <div class="room-block-info">
+            <div class="room-block-category">Лидер продаж</div>
+            <h3 class="room-block-title">Стандарт Twin</h3>
+            <div class="room-block-params">
+              <div class="room-param"><span class="room-param-icon">📐</span> <span class="room-param-val">15 м²</span>
+              </div>
+              <div class="room-param"><span class="room-param-icon">🚪</span> <span class="room-param-val">1
+                  комн.</span></div>
+              <div class="room-param"><span class="room-param-icon">👥</span> <span class="room-param-val">до 2
+                  мест</span></div>
+              <div class="room-param"><span class="room-param-icon">🛏</span> <span class="room-param-val">две отдельно
+                  стоящие кровати</span></div>
+            </div>
+            <div class="room-block-desc">
+              <p style="margin-bottom: 0.5rem;">Добро пожаловать в наш уютный номер Twin, где стиль встречается с
+                комфортом. Этот светлый и просторный номер создан для того, чтобы обеспечить вам максимальное
+                удовольствие во время отдыха. Две отдельно стоящие кровати, оформленные в расслабляющих пастельных
+                тонах, подарят вам сладкий сон и приятные утренние часы пробуждения.</p>
+              <p>Проведите вечер, наслаждаясь чашечкой ароматного чая на уютном балконе или расслабляйтесь, просматривая
+                любимые фильмы на большом экране. Номер Twin станет вашим личным уголком уюта и спокойствия, где каждая
+                деталь продумана для вашего комфорта. Мы сделаем все, чтобы ваш отдых запомнился как один из самых
+                приятных!</p>
+            </div>
+            <div class="room-amenities-grid">
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Wi-Fi / ТВ со Smart TV</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Фен / Электронные замки</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Душ / Ванные полотенца</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Система безопасности</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Тапочки / Принадлежности</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Балкон с красивым видом</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Вид на озеро и горы</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Шкаф для одежды</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Чайник и чайный набор</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Бутилированная вода / Стаканы</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Уборка номера</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Прачечная (платно)</div>
+            </div>
+            <div class="room-price-bar">
+              <div class="room-price-info">
+                <div class="room-price-from">Стоимость от</div>
+                <div class="room-price-value">4 500 <span>сом / ночь</span></div>
+              </div>
+              <a href="index.html#booking" class="btn btn-primary">Забронировать</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- СТАНДАРТ QUEEN -->
+        <div class="room-block room-block--reverse fade-up" id="queen">
+          <div class="room-block-gallery">
+            <div class="gallery-main">Фото стандарта Queen (главное)</div>
+            <div class="gallery-sub">Фото спальни</div>
+            <div class="gallery-sub">Интерьер</div>
+          </div>
+          <div class="room-block-info">
+            <div class="room-block-category">Вместимость до 2 мест</div>
+            <h3 class="room-block-title">Стандарт Queen</h3>
+            <div class="room-block-params">
+              <div class="room-param"><span class="room-param-icon">📐</span> <span class="room-param-val">15 м²</span>
+              </div>
+              <div class="room-param"><span class="room-param-icon">🚪</span> <span class="room-param-val">1
+                  комн.</span></div>
+              <div class="room-param"><span class="room-param-icon">👥</span> <span class="room-param-val">до 2
+                  мест</span></div>
+              <div class="room-param"><span class="room-param-icon">🛏</span> <span class="room-param-val">две кровати
+                  «King size»</span></div>
+            </div>
+            <div class="room-block-desc">
+              <p style="margin-bottom: 0.5rem;">Просторный номер с двумя кроватями, предназначенный для комфортного
+                размещения до двух гостей. В номере: две кровати с ортопедическими матрасами, бесплатный Wi-Fi,
+                телевизор с плоским экраном и кабельным телевидением, рабочий стол, кондиционер, ванная комната с
+                ванной/душем и феном, бесплатные туалетные принадлежности.</p>
+              <p>Проведите вечер, наслаждаясь чашечкой ароматного чая на уютном балконе или расслабляйтесь, просматривая
+                любимые фильмы на большом экране. Номер Queen станет вашим личным уголком уюта и спокойствия, где каждая
+                деталь продумана для вашего комфорта. Мы сделаем все, чтобы ваш отдых запомнился как один из самых
+                приятных!</p>
+            </div>
+            <div class="room-amenities-grid">
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Wi-Fi / Smart TV</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Фен / Электронные замки</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Душ / Ванные полотенца</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Система безопасности</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Тапочки / Принадлежности</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Балкон с красивым видом</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Вид на озеро и горы</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Шкаф для одежды</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Чайник и чайный набор</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Бутилированная вода / Стаканы</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Уборка номера</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Прачечная (платно)</div>
+            </div>
+            <div class="room-price-bar">
+              <div class="room-price-info">
+                <div class="room-price-from">Стоимость от</div>
+                <div class="room-price-value">6 800 <span>сом / ночь</span></div>
+              </div>
+              <a href="index.html#booking" class="btn btn-primary">Забронировать</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- КОМФОРТ -->
+        <div class="room-block fade-up" id="comfort">
+          <div class="room-block-gallery">
+            <div class="gallery-main">Фото номера Комфорт (главное)</div>
+            <div class="gallery-sub">Фото комнат</div>
+            <div class="gallery-sub">Интерьер номера</div>
+          </div>
+          <div class="room-block-info">
+            <div class="room-block-category">Вместимость до 3 мест</div>
+            <h3 class="room-block-title">Комфорт</h3>
+            <div class="room-block-params">
+              <div class="room-param"><span class="room-param-icon">📐</span> <span class="room-param-val">35 м²</span>
+              </div>
+              <div class="room-param"><span class="room-param-icon">🚪</span> <span class="room-param-val">2
+                  комн.</span></div>
+              <div class="room-param"><span class="room-param-icon">👥</span> <span class="room-param-val">до 3
+                  мест</span></div>
+              <div class="room-param"><span class="room-param-icon">🛏</span> <span class="room-param-val">двуспальная
+                  кровать</span></div>
+            </div>
+            <div class="room-block-desc">
+              <p style="margin-bottom: 0.5rem;">Добро пожаловать в мир непревзойденного комфорта! Наша категория
+                "Комфорт" предлагает вам идеальные условия для отдыха и восстановления сил. В каждом номере мы создали
+                уютную атмосферу, где каждая деталь продумана для вашего удобства. Удобные кровати с качественным
+                постельным бельем обеспечат вам крепкий сон, а современное оборудование поможет вам расслабиться и
+                насладиться спокойствием.</p>
+              <p style="margin-bottom: 0.5rem;">В категории "Комфорт" вы найдете: просторные номера с шикарными
+                интерьерами, полностью оборудованные ванные комнаты с высококачественными туалетными принадлежностями,
+                бесплатный Wi-Fi для связи с близкими и работы, уютные уголки для чтения или отдыха, кондиционеры и
+                отопление для создания идеальной температуры в любое время года.</p>
+              <p style="margin-bottom: 0.5rem;">Наш внимательный персонал всегда готов предложить услуги на высшем
+                уровне и сделать ваше пребывание незабываемым. Мы заботимся о каждом госте и создаем атмосферу домашнего
+                уюта, чтобы вы могли наслаждаться каждым мгновением своего отдыха. Выберите категорию "Комфорт" и
+                позвольте себе расслабиться в самом сердце нашего отеля!</p>
+              <p style="font-size:0.8rem;color:var(--color-accent);font-weight:600;">* Размещение до 3 мест. Дети до 7
+                лет могут проживать без предоставления отдельного спального места.</p>
+            </div>
+            <div class="room-amenities-grid">
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Wi-Fi / Smart TV</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Кондиционер / Мини-холодильник</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Фен / Душевая кабина</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Халаты / Тапочки</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Банные полотенца</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Средства гигиены и туалета</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Вид на озеро</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Двуспальная кровать</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Вешалки / Шкаф для одежды</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Диван / Стол / Стулья</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Зеркало в полный рост</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Чайник и чайный набор</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Бутилированная вода / Стаканы</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Ежедневная уборка номера</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Прачечная (платно)</div>
+              <div class="room-amenity"><span class="room-amenity-check">✓</span> Две комнаты</div>
+            </div>
+            <div class="room-price-bar">
+              <div class="room-price-info">
+                <div class="room-price-from">Стоимость от</div>
+                <div class="room-price-value">9 200 <span>сом / ночь</span></div>
+              </div>
+              <a href="index.html#booking" class="btn btn-primary">Забронировать</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЗАВТРАКИ -->
+  <section class="breakfast-section" aria-labelledby="breakfast-title">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag fade-up">Питание</div>
+        <h2 class="section-title fade-up fade-up-delay-1" id="breakfast-title">Завтраки для гостей</h2>
+        <p class="section-subtitle fade-up fade-up-delay-2">Домашняя кухня из местных продуктов каждое утро</p>
+      </div>
+      <div class="breakfast-grid">
+        <div class="breakfast-img fade-up">Фото завтрака</div>
+        <div class="breakfast-items fade-up fade-up-delay-1">
+          <div class="breakfast-item">
+            <div class="breakfast-icon">🍳</div>
+            <div>
+              <div class="breakfast-name">Горячие блюда</div>
+              <div class="breakfast-desc">Яичница, омлет, каши, блины — каждый день новое меню</div>
+            </div>
+          </div>
+          <div class="breakfast-item">
+            <div class="breakfast-icon">🫖</div>
+            <div>
+              <div class="breakfast-name">Горячие напитки</div>
+              <div class="breakfast-desc">Чай, кофе, какао. Иссык-кульские травяные сборы</div>
+            </div>
+          </div>
+          <div class="breakfast-item">
+            <div class="breakfast-icon">🍞</div>
+            <div>
+              <div class="breakfast-name">Выпечка</div>
+              <div class="breakfast-desc">Свежие самсы, лепёшки, хлеб из местной пекарни</div>
+            </div>
+          </div>
+          <div class="breakfast-item">
+            <div class="breakfast-icon">🥗</div>
+            <div>
+              <div class="breakfast-name">Свежие овощи и фрукты</div>
+              <div class="breakfast-desc">Сезонные фрукты и овощи с местных рынков</div>
+            </div>
+          </div>
+          <div class="breakfast-item">
+            <div class="breakfast-icon">🥛</div>
+            <div>
+              <div class="breakfast-name">Молочные продукты</div>
+              <div class="breakfast-desc">Кефир, айран, творог, сметана от местных фермеров</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ВОЗМОЖНОСТИ ДЛЯ ГОСТЕЙ -->
+  <section class="section section--dark" aria-labelledby="guest-opps-title">
+    <div class="container">
+      <div class="section-header section-header--center">
+        <div class="section-tag fade-up">Инфраструктура</div>
+        <h2 class="section-title text-white fade-up fade-up-delay-1" id="guest-opps-title">Возможности для гостей</h2>
+      </div>
+      <div class="advantages-grid fade-up">
+        <div class="advantage-card">
+          <div class="advantage-icon">🏊</div>
+          <div class="advantage-title">Бассейн 25 м</div>
+          <div class="advantage-text">Открыт для гостей ежедневно с 7:00 до 22:00</div>
+        </div>
+        <div class="advantage-card">
+          <div class="advantage-icon">🏋</div>
+          <div class="advantage-title">Спортзал</div>
+          <div class="advantage-text">Современные тренажёры, свободный вход для гостей</div>
+        </div>
+        <div class="advantage-card">
+          <div class="advantage-icon">🎮</div>
+          <div class="advantage-title">Game Zone</div>
+          <div class="advantage-text">PS5, настольные игры, бильярд — платно по тарифу</div>
+        </div>
+        <div class="advantage-card">
+          <div class="advantage-icon">🌿</div>
+          <div class="advantage-title">Relax-зоны</div>
+          <div class="advantage-text">Гамаки, террасы, беседки — бесплатно для гостей</div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:var(--space-xl)">
+        <a href="index.html#booking" class="btn btn-primary btn-lg fade-up">Забронировать номер</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ОТЗЫВЫ -->
+  <section class="section" aria-labelledby="rooms-reviews-title">
+    <div class="container">
+      <div class="section-header section-header--center">
+        <div class="section-tag fade-up">Отзывы</div>
+        <h2 class="section-title fade-up fade-up-delay-1" id="rooms-reviews-title">Что говорят гости о номерах</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem" class="fade-up">
+        <div class="review-card" style="background:var(--color-bg-section);border:1px solid var(--color-bg-section2)">
+          <div class="review-stars" style="color:var(--color-accent)">★★★★★</div>
+          <blockquote class="review-text" style="color:var(--color-text-muted)">«Номер Комфорт — просто спасение с двумя
+            детьми. Две раздельные комнаты — это роскошь. Чисто, уютно, вид на горы потрясающий.»</blockquote>
+          <div class="review-author">
+            <div class="review-avatar">З</div>
+            <div>
+              <div class="review-author-name">Зарина Акматова</div>
+              <div class="review-author-meta">Семейный отдых</div>
+            </div>
+          </div>
+        </div>
+        <div class="review-card" style="background:var(--color-bg-section);border:1px solid var(--color-bg-section2)">
+          <div class="review-stars" style="color:var(--color-accent)">★★★★★</div>
+          <blockquote class="review-text" style="color:var(--color-text-muted)">«Стандарт Queen — это нечто. Утренний
+            кофе на уютном балконе с видом на Иссык-Куль и горы. Обратно в городскую квартиру возвращаться не хотелось
+            совсем.»</blockquote>
+          <div class="review-author">
+            <div class="review-avatar">И</div>
+            <div>
+              <div class="review-author-name">Иван Соколов</div>
+              <div class="review-author-meta">Романтический тур</div>
+            </div>
+          </div>
+        </div>
+        <div class="review-card" style="background:var(--color-bg-section);border:1px solid var(--color-bg-section2)">
+          <div class="review-stars" style="color:var(--color-accent)">★★★★☆</div>
+          <blockquote class="review-text" style="color:var(--color-text-muted)">«Стандарт небольшой, но всё что нужно —
+            есть. Чистота идеальная. Для спортивного выезда — то что надо, без лишнего.»</blockquote>
+          <div class="review-author">
+            <div class="review-avatar">Т</div>
+            <div>
+              <div class="review-author-name">Тимур Джакыпов</div>
+              <div class="review-author-meta">Спортивный лагерь</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ФОТО ГАЛЕРЕЯ -->
+  <section class="section section--cream" aria-labelledby="rooms-gallery-title">
+    <div class="container">
+      <div class="section-header section-header--center">
+        <div class="section-tag fade-up">Фотогалерея</div>
+        <h2 class="section-title fade-up fade-up-delay-1" id="rooms-gallery-title">Атмосфера в номерах</h2>
+      </div>
+      <div class="gallery-grid fade-up" role="list">
+        <!-- ЗАМЕНИТЕ: реальные фото номеров -->
+        <div class="gallery-item" role="listitem">
+          <div class="gallery-item-placeholder">Фото номера 1</div>
+        </div>
+        <div class="gallery-item" role="listitem">
+          <div class="gallery-item-placeholder">Фото номера 2</div>
+        </div>
+        <div class="gallery-item" role="listitem">
+          <div class="gallery-item-placeholder">Фото ванной</div>
+        </div>
+        <div class="gallery-item" role="listitem">
+          <div class="gallery-item-placeholder">Фото террасы</div>
+        </div>
+        <div class="gallery-item" role="listitem">
+          <div class="gallery-item-placeholder">Фото вида из окна</div>
+        </div>
+        <div class="gallery-item" role="listitem">
+          <div class="gallery-item-placeholder">Фото детской</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="index.html" class="footer-logo" aria-label="Nomad Camp — главная" style="display: inline-block;">
+            <img src="css/media/logo.jpg" alt="Nomad Camp" class="footer-logo-img">
+          </a>
+          <p class="footer-desc">Круглогодичный отель на южном берегу Иссык-Куля.</p>
+          <div class="footer-socials">
+            <a href="https://wa.me/996700000000" target="_blank" rel="noopener" aria-label="WhatsApp"><svg width="16"
+                height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+              </svg></a>
+            <a href="https://t.me/nomadcamp" target="_blank" rel="noopener" aria-label="Telegram"><svg width="16"
+                height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+              </svg></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Страницы</div>
+          <ul>
+            <li><a href="rooms.html">Номера</a></li>
+            <li><a href="sport.html">Спорт</a></li>
+            <li><a href="kids.html">Семьям</a></li>
+            <li><a href="events.html">Мероприятия</a></li>
+            <li><a href="about.html">Об отеле</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Гостям</div>
+          <ul>
+            <li><a href="programs.html">Программы</a></li>
+            <li><a href="corporate.html">Корпоративным</a></li>
+            <li><a href="index.html#constructor">Конструктор тура</a></li>
+            <li><a href="contacts.html">Контакты</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Контакты</div>
+          <div class="footer-contact-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              aria-hidden="true">
+              <path
+                d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.95 10.5 19.79 19.79 0 01.88 1.82 2 2 0 012.86 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92v2z" />
+            </svg><a href="tel:+996700000000">+996 700 000 000</a></div>
+          <div class="footer-contact-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              aria-hidden="true">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+              <polyline points="22,6 12,13 2,6" />
+            </svg><a href="mailto:info@nomadcamp.kg">info@nomadcamp.kg</a></div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2026 Nomad Camp. Все права защищены.</div>
+        <div class="footer-legal"><a href="#">Политика конфиденциальности</a><a href="#">Условия бронирования</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="js/content-loader.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>

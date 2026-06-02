@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Панель управления | Nomad Camp</title>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --color-bg-dark: #0D1E28;
+      --color-primary: #1A3A4A;
+      --color-accent: #EF9206;
+      --color-accent-hover: #D78105;
+      --color-card-bg: rgba(26, 58, 74, 0.4);
+      --color-border: rgba(255, 255, 255, 0.08);
+      --color-text: #E3E9EC;
+      --color-text-muted: #8FA0AA;
+      --color-white: #FFFFFF;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.3);
+      --transition-base: 0.25s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--color-bg-dark);
+      background-image: radial-gradient(circle at 10% 20%, rgba(26, 58, 74, 0.15) 0%, transparent 40%),
+                        radial-gradient(circle at 90% 80%, rgba(239, 146, 6, 0.05) 0%, transparent 45%);
+      color: var(--color-text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* --- LOGIN STATE --- */
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+      padding: 2.5rem;
+      background: rgba(26, 58, 74, 0.3);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .login-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--color-white);
+      margin-bottom: 0.5rem;
+    }
+
+    .login-logo span {
+      color: var(--color-accent);
+    }
+
+    .login-title {
+      font-size: 1rem;
+      color: var(--color-text-muted);
+      margin-bottom: 2rem;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: var(--color-text-muted);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      background: rgba(13, 30, 40, 0.6);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      color: var(--color-white);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: all var(--transition-base);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px rgba(239, 146, 6, 0.15);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--color-accent);
+      color: var(--color-bg-dark);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-base);
+    }
+
+    .btn:hover {
+      background: var(--color-accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 15px rgba(239, 146, 6, 0.3);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .login-error {
+      color: #FF5A5A;
+      font-size: 0.85rem;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    /* --- DASHBOARD STATE --- */
+    .dashboard-container {
+      display: none; /* Controlled by JS */
+      width: 100%;
+      min-height: 100vh;
+      grid-template-columns: 280px 1fr;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: rgba(13, 30, 40, 0.8);
+      border-right: 1px solid var(--color-border);
+      padding: 2rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--color-white);
+      margin-bottom: 2rem;
+      text-decoration: none;
+    }
+
+    .sidebar-header span {
+      color: var(--color-accent);
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.75rem 1rem;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition-base);
+    }
+
+    .menu-item:hover {
+      color: var(--color-white);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .menu-item.active {
+      color: var(--color-white);
+      background: rgba(239, 146, 6, 0.15);
+      border-left: 3px solid var(--color-accent);
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--color-border);
+      padding-top: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    /* Main Content */
+    .content-area {
+      padding: 2.5rem;
+      overflow-y: auto;
+      max-height: 100vh;
+    }
+
+    .content-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .content-title {
+      font-size: 2rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      color: var(--color-white);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--color-card-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      margin-bottom: 1.5rem;
+    }
+
+    /* Form Layouts */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-section-title {
+      font-size: 1.3rem;
+      font-family: 'Cormorant Garamond', serif;
+      color: var(--color-accent);
+      margin: 1.5rem 0 1rem 0;
+      padding-bottom: 0.5rem;
+      border-bottom: 1.5px solid var(--color-border);
+    }
+
+    .form-select {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      background: rgba(13, 30, 40, 0.8);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      color: var(--color-white);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .form-select:focus {
+      outline: none;
+      border-color: var(--color-accent);
+    }
+
+    /* Dynamic Row Editors */
+    .item-list-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--color-border);
+      padding: 1.25rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 1.5rem;
+    }
+
+    .item-list-row {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .btn-delete-row {
+      background: rgba(255, 90, 90, 0.1);
+      color: #FF5A5A;
+      border: 1px solid rgba(255, 90, 90, 0.2);
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: bold;
+      transition: var(--transition-base);
+    }
+
+    .btn-delete-row:hover {
+      background: #FF5A5A;
+      color: white;
+    }
+
+    .btn-add-row {
+      padding: 0.6rem 1.2rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px dashed var(--color-border);
+      color: var(--color-text);
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      align-self: flex-start;
+      margin-top: 0.5rem;
+      transition: all var(--transition-base);
+    }
+
+    .btn-add-row:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--color-accent);
+    }
+
+    /* --- LEADS TAB --- */
+    .leads-filters {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 0.5rem 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--color-border);
+      border-radius: 20px;
+      color: var(--color-text-muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all var(--transition-base);
+    }
+
+    .filter-btn:hover {
+      color: var(--color-white);
+      border-color: var(--color-text-muted);
+    }
+
+    .filter-btn.active {
+      background: var(--color-accent);
+      color: var(--color-bg-dark);
+      border-color: var(--color-accent);
+      font-weight: 600;
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: rgba(13, 30, 40, 0.8);
+      color: var(--color-white);
+      font-weight: 600;
+      padding: 1rem;
+      border-bottom: 1.5px solid var(--color-border);
+    }
+
+    td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-text);
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .lead-badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-booking { background: rgba(78, 139, 139, 0.2); color: #8BE0E0; }
+    .badge-contact { background: rgba(239, 146, 6, 0.2); color: var(--color-accent); }
+    .badge-tour { background: rgba(139, 78, 139, 0.2); color: #E08BE0; }
+    .badge-corporate { background: rgba(78, 78, 139, 0.2); color: #9C9CFF; }
+
+    .btn-action-delete {
+      background: rgba(255, 90, 90, 0.1);
+      color: #FF5A5A;
+      border: 1px solid rgba(255, 90, 90, 0.2);
+      padding: 0.35rem 0.7rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all var(--transition-base);
+    }
+
+    .btn-action-delete:hover {
+      background: rgba(255, 90, 90, 0.3);
+      color: #FFFFFF;
+      border-color: #FF5A5A;
+    }
+
+    /* --- EVENTS / PROGRAMS LIST --- */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .event-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .event-card-img-preview {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      margin-bottom: 1rem;
+      background: #11222E;
+    }
+
+    .event-card-tag {
+      font-size: 0.75rem;
+      color: var(--color-accent);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.4rem;
+    }
+
+    .event-card-title {
+      font-size: 1.25rem;
+      color: var(--color-white);
+      margin-bottom: 0.75rem;
+    }
+
+    .event-card-desc {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+      flex-grow: 1;
+    }
+
+    .event-card-footer {
+      display: flex;
+      gap: 0.5rem;
+      border-top: 1px solid var(--color-border);
+      padding-top: 1rem;
+    }
+
+    .btn-event-edit {
+      flex: 1;
+      padding: 0.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--color-border);
+      color: var(--color-white);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.85rem;
+      transition: all var(--transition-base);
+    }
+
+    .btn-event-edit:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-event-delete {
+      padding: 0.5rem 1rem;
+      background: rgba(255, 90, 90, 0.1);
+      color: #FF5A5A;
+      border: 1px solid rgba(255, 90, 90, 0.2);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.85rem;
+      transition: all var(--transition-base);
+    }
+
+    .btn-event-delete:hover {
+      background: #FF5A5A;
+      color: var(--color-white);
+    }
+
+    .btn-add-event {
+      width: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.2rem;
+    }
+
+    /* --- IMAGES TAB --- */
+    .images-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .img-thumb-container {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      cursor: pointer;
+      background: #11222E;
+    }
+
+    .img-thumb-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--transition-base);
+    }
+
+    .img-thumb-container:hover img {
+      transform: scale(1.06);
+    }
+
+    .img-thumb-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(13, 30, 40, 0.85);
+      padding: 0.35rem;
+      font-size: 0.7rem;
+      color: var(--color-white);
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .delete-overlay {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(255, 90, 90, 0.95);
+      color: white;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: bold;
+      opacity: 0;
+      transition: opacity var(--transition-base);
+      z-index: 10;
+    }
+
+    .img-thumb-container:hover .delete-overlay {
+      opacity: 1;
+    }
+
+    .replace-images-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .replace-images-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .replace-card {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px dashed var(--color-border);
+      padding: 1.25rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* --- MODALS --- */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 30, 40, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .modal-container {
+      background: var(--color-bg-dark);
+      border: 1px solid var(--color-border);
+      width: 100%;
+      max-width: 600px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      animation: zoomIn 0.3s ease;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      color: var(--color-white);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--color-text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: color var(--transition-base);
+    }
+
+    .modal-close:hover {
+      color: var(--color-white);
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 1.25rem 1.5rem;
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--color-white);
+      border: 1px solid var(--color-border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes zoomIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       LOGIN VIEW
+       ========================================== -->
+  <div class="login-container" id="login-view">
+    <div class="login-logo">Nomad<span> Camp</span></div>
+    <div class="login-title">Панель управления менеджера</div>
+    
+    <form id="login-form">
+      <div class="form-group">
+        <label class="form-label" for="password">Пароль доступа</label>
+        <input type="password" id="password" class="form-input" placeholder="Введите пароль" required autofocus>
+      </div>
+      <button type="submit" class="btn">Войти</button>
+      <div class="login-error" id="login-error">Неверный пароль доступа</div>
+    </form>
+  </div>
+
+  <!-- ==========================================
+       DASHBOARD VIEW
+       ========================================== -->
+  <div class="dashboard-container" id="dashboard-view">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a href="index.html" class="sidebar-header">Nomad<span> Camp</span></a>
+      <ul class="sidebar-menu">
+        <li class="menu-item active" data-tab="leads-tab">📝 Заявки</li>
+        <li class="menu-item" data-tab="home-tab">🏠 Главная страница</li>
+        <li class="menu-item" data-tab="rooms-tab">🚪 Номера</li>
+        <li class="menu-item" data-tab="sport-tab">🚴 Спорт</li>
+        <li class="menu-item" data-tab="kids-tab">👨‍👩‍👧 Семьям</li>
+        <li class="menu-item" data-tab="corporate-tab">🏢 Корпоративным</li>
+        <li class="menu-item" data-tab="programs-tab">🗺 Программы</li>
+        <li class="menu-item" data-tab="about-tab">ℹ️ Об отеле</li>
+        <li class="menu-item" data-tab="contacts-tab">📞 Контакты</li>
+        <li class="menu-item" data-tab="images-tab">🖼 Файлы и медиа</li>
+      </ul>
+      <div class="sidebar-footer">
+        <div class="menu-item" id="logout-btn">🚪 Выйти</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="content-area">
+      
+      <!-- TAB 1: LEADS -->
+      <section class="tab-content active" id="leads-tab">
+        <div class="content-header">
+          <h2 class="content-title">Заявки клиентов</h2>
+        </div>
+        
+        <div class="leads-filters">
+          <button class="filter-btn active" data-filter="all">Все</button>
+          <button class="filter-btn" data-filter="booking">Бронирование</button>
+          <button class="filter-btn" data-filter="contact">Контакты</button>
+          <button class="filter-btn" data-filter="tour_constructor">Сборный тур</button>
+          <button class="filter-btn" data-filter="corporate">Корпоративы</button>
+        </div>
+
+        <div class="card">
+          <div class="table-container">
+            <table id="leads-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Дата</th>
+                  <th>Тип</th>
+                  <th>Имя</th>
+                  <th>Телефон / E-mail</th>
+                  <th>Детали</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody id="leads-tbody">
+                <tr>
+                  <td colspan="7" style="text-align:center;color:var(--color-text-muted);">Загрузка заявок...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: HOME PAGE -->
+      <section class="tab-content" id="home-tab">
+        <div class="content-header">
+          <h2 class="content-title">Главная страница</h2>
+        </div>
+
+        <!-- 1. Hero Block -->
+        <form id="home-hero-form" class="card">
+          <div class="form-section-title">1. Первый экран (Hero)</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="home-hero-lbl">Бейдж / Надпись сверху</label>
+              <input type="text" id="home-hero-lbl" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="home-hero-title">Главный заголовок (используйте \n для переноса)</label>
+              <textarea id="home-hero-title" class="form-input" rows="2" required></textarea>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="home-hero-desc">Подзаголовок / Описание</label>
+            <input type="text" id="home-hero-desc" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Фоновое изображение первого экрана</label>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <input type="text" id="home-hero-bg" class="form-input" required style="flex:1;min-width:200px;">
+              <button type="button" class="btn btn-secondary" id="upload-home-hero-bg-btn" style="width:auto;padding:0 1rem;font-size:0.85rem">Загрузить с ПК</button>
+              <button type="button" class="btn btn-secondary" onclick="openGallerySelectModal('home-hero-bg')" style="width:auto;padding:0 1rem;font-size:0.85rem">Выбрать из галереи</button>
+            </div>
+          </div>
+          <button type="submit" class="btn" style="width:auto;padding:0.9rem 2rem;">Сохранить Hero</button>
+        </form>
+
+        <!-- 2. Homepage About Section -->
+        <form id="home-about-form" class="card">
+          <div class="form-section-title">2. Секция «Об отеле» на главной</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="home-about-tag">Тег секции</label>
+              <input type="text" id="home-about-tag" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="home-about-title">Заголовок секции</label>
+              <input type="text" id="home-about-title" class="form-input" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="home-about-desc1">Описание (абзац 1)</label>
+            <textarea id="home-about-desc1" class="form-input" rows="3" required></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="home-about-desc2">Описание (абзац 2)</label>
+            <textarea id="home-about-desc2" class="form-input" rows="3" required></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Изображение отеля (вертикальное)</label>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <input type="text" id="home-about-img" class="form-input" required style="flex:1;min-width:200px;">
+                <button type="button" class="btn btn-secondary" id="upload-home-about-img-btn" style="width:auto;padding:0 1rem;font-size:0.85rem">Загрузить с ПК</button>
+                <button type="button" class="btn btn-secondary" onclick="openGallerySelectModal('home-about-img')" style="width:auto;padding:0 1rem;font-size:0.85rem">Выбрать из галереи</button>
+              </div>
+            </div>
+            <div class="form-group" style="max-width:120px;">
+              <label class="form-label" for="home-about-badge-num">Цифра</label>
+              <input type="text" id="home-about-badge-num" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="home-about-badge-txt">Подпись под цифрой</label>
+              <input type="text" id="home-about-badge-txt" class="form-input" required>
+            </div>
+          </div>
+
+          <div style="margin-top:1rem;font-weight:600;margin-bottom:0.5rem;color:#fff;">Ключевые фичи:</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Фича 1 (заголовок / описание)</label>
+              <input type="text" id="home-f1-title" class="form-input" style="margin-bottom:0.25rem;">
+              <input type="text" id="home-f1-text" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Фича 2 (заголовок / описание)</label>
+              <input type="text" id="home-f2-title" class="form-input" style="margin-bottom:0.25rem;">
+              <input type="text" id="home-f2-text" class="form-input">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Фича 3 (заголовок / описание)</label>
+              <input type="text" id="home-f3-title" class="form-input" style="margin-bottom:0.25rem;">
+              <input type="text" id="home-f3-text" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Фича 4 (заголовок / описание)</label>
+              <input type="text" id="home-f4-title" class="form-input" style="margin-bottom:0.25rem;">
+              <input type="text" id="home-f4-text" class="form-input">
+            </div>
+          </div>
+
+          <button type="submit" class="btn" style="width:auto;padding:0.9rem 2rem;margin-top:1.5rem;">Сохранить Блок «Об отеле»</button>
+        </form>
+
+        <!-- 3. Advantages Section -->
+        <div class="card">
+          <div class="content-header" style="padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--color-border);">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:#fff;">3. Преимущества Южного берега</h3>
+            <button class="btn btn-add-event" onclick="openItemModal('advantage')">➕ Добавить преимущество</button>
+          </div>
+          <div class="events-grid" id="home-advantages-container">
+            <!-- Dynamic list of advantages -->
+          </div>
+        </div>
+
+        <!-- 4. How to Get There Section -->
+        <div class="card">
+          <div class="content-header" style="padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--color-border);">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:#fff;">4. Маршруты «Как добраться»</h3>
+            <button class="btn btn-add-event" onclick="openItemModal('route')">➕ Добавить маршрут</button>
+          </div>
+          <div class="events-grid" id="home-routes-container">
+            <!-- Dynamic list of routes -->
+          </div>
+        </div>
+
+        <!-- 5. What's Around Section -->
+        <div class="card">
+          <div class="content-header" style="padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--color-border);">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:#fff;">5. Что вокруг (Экскурсии)</h3>
+            <button class="btn btn-add-event" onclick="openItemModal('excursion')">➕ Добавить экскурсию</button>
+          </div>
+          <div class="events-grid" id="home-excursions-container">
+            <!-- Dynamic list of excursions -->
+          </div>
+        </div>
+
+        <!-- 6. Infrastructure Section -->
+        <div class="card">
+          <div class="content-header" style="padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--color-border);">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:#fff;">6. Инфраструктура отеля</h3>
+            <button class="btn btn-add-event" onclick="openItemModal('infrastructure')">➕ Добавить объект</button>
+          </div>
+          <div class="events-grid" id="home-infra-container">
+            <!-- Dynamic list of infrastructure -->
+          </div>
+        </div>
+
+        <!-- 7. Special Offers Section -->
+        <div class="card">
+          <div class="content-header" style="padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--color-border);">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:#fff;">7. Акции и спецпредложения</h3>
+            <button class="btn btn-add-event" onclick="openItemModal('offer')">➕ Добавить акцию</button>
+          </div>
+          <div class="events-grid" id="home-offers-container">
+            <!-- Dynamic list of special offers -->
+          </div>
+        </div>
+
+        <!-- 8. Testimonials Section -->
+        <div class="card">
+          <div class="content-header" style="padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--color-border);">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:#fff;">8. Отзывы гостей</h3>
+            <button class="btn btn-add-event" onclick="openItemModal('review')">➕ Добавить отзыв</button>
+          </div>
+          <div class="events-grid" id="home-reviews-container">
+            <!-- Dynamic list of reviews -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ROOMS -->
+      <section class="tab-content" id="rooms-tab">
+        <div class="content-header">
+          <h2 class="content-title">Управление номерами отеля</h2>
+          <button class="btn btn-add-event" id="open-add-room-btn">➕ Добавить номер</button>
+        </div>
+
+        <div class="events-grid" id="admin-rooms-grid">
+          <!-- Dynamic rooms list -->
+        </div>
+      </section>
+
+      <!-- TAB 4: SPORT -->
+      <section class="tab-content" id="sport-tab">
+        <div class="content-header">
+          <h2 class="content-title">Раздел «Спорт»</h2>
+        </div>
+
+        <!-- Sport page settings -->
+        <form id="sport-settings-form" class="card">
+          <div class="form-section-title">Главное введение страницы</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="sport-hero-title">Заголовок страницы</label>
+              <input type="text" id="sport-hero-title" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sport-hero-desc">Подзаголовок страницы</label>
+              <input type="text" id="sport-hero-desc" class="form-input" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sport-sports">Доступные виды спорта (каждый вид с новой строки)</label>
+            <textarea id="sport-sports" class="form-input" rows="3" required></textarea>
+          </div>
+          <button type="submit" class="btn" style="width:auto;padding:0.9rem 2rem;">Сохранить введение</button>
+        </form>
+
+        <!-- Venues Grid -->
+        <div class="card">
+          <div class="content-header" style="padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--color-border);">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:#fff;">Спортивные объекты (Площадки)</h3>
+            <button class="btn btn-add-event" onclick="openItemModal('sport-venue')">➕ Добавить площадку</button>
+          </div>
+          <div class="events-grid" id="sport-venues-grid">
+            <!-- Dynamic venues -->
+          </div>
+        </div>
+
+        <!-- Team Features Grid -->
+        <div class="card">
+          <div class="content-header" style="padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--color-border);">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:#fff;">Условия для сборов команд</h3>
+            <button class="btn btn-add-event" onclick="openItemModal('sport-team')">➕ Добавить условие</button>
+          </div>
+          <div class="events-grid" id="sport-teams-grid">
+            <!-- Dynamic team conditions -->
+          </div>
+        </div>
+
+        <!-- Sport Manager Form -->
+        <form id="sport-mgr-form" class="card">
+          <div class="form-section-title">Контакты спортивного менеджера</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="sport-mgr-name">Имя менеджера</label>
+              <input type="text" id="sport-mgr-name" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sport-mgr-role">Должность / Описание</label>
+              <input type="text" id="sport-mgr-role" class="form-input" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="sport-mgr-phone">Телефон</label>
+              <input type="text" id="sport-mgr-phone" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sport-mgr-wa">Ссылка WhatsApp</label>
+              <input type="text" id="sport-mgr-wa" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sport-mgr-tg">Ссылка Telegram</label>
+              <input type="text" id="sport-mgr-tg" class="form-input" required>
+            </div>
+          </div>
+          <button type="submit" class="btn" style="width:auto;padding:0.9rem 2rem;">Сохранить контакты менеджера</button>
+        </form>
+      </section>
+
+      <!-- TAB 5: KIDS -->
+      <section class="tab-content" id="kids-tab">
+        <div class="content-header">
+          <h2 class="content-title">Раздел «Семьям»</h2>
+        </div>
+
+        <!-- Kids settings -->
+        <form id="kids-settings-form" class="card">
+          <div class="form-section-title">Введение раздела</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="kids-hero-title">Заголовок страницы</label>
+              <input type="text" id="kids-hero-title" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="kids-hero-desc">Подзаголовок страницы</label>
+              <input type="text" id="kids-hero-desc" class="form-input" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="kids-intro-title">Заголовок блока введения</label>
+              <input type="text" id="kids-intro-title" class="form-input" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="kids-intro-text">Текст введения</label>
+            <textarea id="kids-intro-text" class="form-input" rows="3" required></textarea>
+          </div>
+          <button type="submit" class="btn" style="width:auto;padding:0.9rem 2rem;">Сохранить введение</button>
+        </form>
+
+        <!-- Kids Zones Grid -->
+        <div class="card">
+          <div class="content-header" style="padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--color-border);">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:#fff;">Игровые зоны для детей</h3>
+            <button class="btn btn-add-event" onclick="openItemModal('kids-zone')">➕ Добавить зону</button>
+          </div>
+          <div class="events-grid" id="kids-zones-grid">
+            <!-- Dynamic kids zones -->
+          </div>
+        </div>
+
+        <!-- Kids Masterclasses Grid -->
+        <div class="card">
+          <div class="content-header" style="padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--color-border);">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:#fff;">Расписание мастер-классов</h3>
+            <button class="btn btn-add-event" onclick="openItemModal('kids-mc')">➕ Добавить класс</button>
+          </div>
+          <div class="events-grid" id="kids-mc-grid">
+            <!-- Dynamic masterclasses -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: CORPORATE -->
+      <section class="tab-content" id="corporate-tab">
+        <div class="content-header">
+          <h2 class="content-title">Раздел «Корпоративным»</h2>
+        </div>
+
+        <!-- Corporate Settings Form -->
+        <form id="corp-settings-form" class="card">
+          <div class="form-section-title">Введение раздела</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="corp-hero-title">Заголовок страницы</label>
+              <input type="text" id="corp-hero-title" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="corp-hero-desc">Подзаголовок страницы</label>
+              <input type="text" id="corp-hero-desc" class="form-input" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="corp-intro-title">Заголовок введения</label>
+              <input type="text" id="corp-intro-title" class="form-input" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="corp-intro-text">Текст введения</label>
+            <textarea id="corp-intro-text" class="form-input" rows="3" required></textarea>
+          </div>
+          <button type="submit" class="btn" style="width:auto;padding:0.9rem 2rem;">Сохранить введение</button>
+        </form>
+
+        <!-- Corporate Venues Grid -->
+        <div class="card">
+          <div class="content-header" style="padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--color-border);">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:#fff;">Площадки для корпоративов</h3>
+            <button class="btn btn-add-event" onclick="openItemModal('corp-venue')">➕ Добавить площадку</button>
+          </div>
+          <div class="events-grid" id="corp-venues-grid">
+            <!-- Dynamic corporate venues -->
+          </div>
+        </div>
+
+        <!-- Corporate Packages Grid -->
+        <div class="card">
+          <div class="content-header" style="padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--color-border);">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:#fff;">Пакетные предложения</h3>
+            <button class="btn btn-add-event" onclick="openItemModal('corp-package')">➕ Добавить пакет</button>
+          </div>
+          <div class="events-grid" id="corp-packages-grid">
+            <!-- Dynamic corporate packages -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: PROGRAMS -->
+      <section class="tab-content" id="programs-tab">
+        <div class="content-header">
+          <h2 class="content-title">Программы отдыха</h2>
+          <button class="btn btn-add-event" id="open-add-program-modal-btn">➕ Добавить программу</button>
+        </div>
+
+        <div class="events-grid" id="programs-list-container">
+          <!-- Dynamic programs list -->
+        </div>
+      </section>
+
+      <!-- TAB 8: ABOUT -->
+      <section class="tab-content" id="about-tab">
+        <div class="content-header">
+          <h2 class="content-title">Раздел «Об отеле»</h2>
+        </div>
+
+        <!-- About Settings Form -->
+        <form id="about-settings-form" class="card">
+          <div class="form-section-title">Философия и введение страницы</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="about-hero-title">Заголовок страницы</label>
+              <input type="text" id="about-hero-title" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="about-hero-desc">Подзаголовок страницы</label>
+              <input type="text" id="about-hero-desc" class="form-input" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="about-concept-title">Заголовок концепции</label>
+              <input type="text" id="about-concept-title" class="form-input" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="about-concept-text">Текст философии отеля</label>
+            <textarea id="about-concept-text" class="form-input" rows="4" required></textarea>
+          </div>
+          <button type="submit" class="btn" style="width:auto;padding:0.9rem 2rem;">Сохранить философию</button>
+        </form>
+
+        <!-- About Stats Grid -->
+        <div class="card">
+          <div class="content-header" style="padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--color-border);">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:#fff;">Цифры и показатели отеля</h3>
+            <button class="btn btn-add-event" onclick="openItemModal('about-stat')">➕ Добавить цифру</button>
+          </div>
+          <div class="events-grid" id="about-stats-grid">
+            <!-- Dynamic stats list -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 9: CONTACTS -->
+      <section class="tab-content" id="contacts-tab">
+        <div class="content-header">
+          <h2 class="content-title">Контакты отеля</h2>
+        </div>
+
+        <form id="contacts-edit-form" class="card">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="contacts-phone">Телефон</label>
+              <input type="text" id="contacts-phone" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contacts-email">E-mail</label>
+              <input type="email" id="contacts-email" class="form-input" required>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="contacts-wa">Ссылка WhatsApp</label>
+              <input type="text" id="contacts-wa" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contacts-tg">Ссылка Telegram</label>
+              <input type="text" id="contacts-tg" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contacts-ig">Ссылка Instagram</label>
+              <input type="text" id="contacts-ig" class="form-input" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="contacts-address">Адрес отеля</label>
+            <input type="text" id="contacts-address" class="form-input" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="contacts-coords">Координаты для карты (Яндекс, например: 42.15,77.58)</label>
+            <input type="text" id="contacts-coords" class="form-input" required>
+          </div>
+
+          <button type="submit" class="btn" style="width:auto;padding:0.9rem 2rem;">Сохранить контакты</button>
+        </form>
+      </section>
+
+      <!-- TAB 10: IMAGES & MEDIA -->
+      <section class="tab-content" id="images-tab">
+        <div class="content-header">
+          <h2 class="content-title">Управление файлами и медиа</h2>
+        </div>
+
+        <!-- Section A: Directory Manager & Upload -->
+        <div class="card">
+          <h3 style="margin-bottom:1rem;font-size:1.2rem;font-family:'Cormorant Garamond',serif;color:#fff;">1. Файловый менеджер</h3>
+          
+          <!-- Folder select and search -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem;">
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Папка просмотра</label>
+              <select id="media-folder-select" class="form-select">
+                <option value="">Все медиа (рекурсивно)</option>
+                <option value="css/media">Основная папка (css/media)</option>
+                <option value="css/media/nomadsPic">Папка номеров (css/media/nomadsPic)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Быстрый поиск</label>
+              <input type="text" id="media-search-input" class="form-input" placeholder="Поиск по названию файла...">
+            </div>
+            <div class="form-group" style="margin-bottom:0;display:flex;align-items:flex-end;gap:0.5rem">
+              <input type="text" id="new-folder-input" class="form-input" placeholder="Имя новой папки">
+              <button type="button" class="btn" id="create-folder-btn" style="width:auto;padding:0.9rem 1rem;font-size:0.85rem">Создать</button>
+            </div>
+          </div>
+
+          <!-- Files Grid -->
+          <div class="images-grid" id="gallery-container" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));gap:1.25rem;">
+            <!-- Loaded dynamically -->
+          </div>
+
+          <!-- General Uploader Form -->
+          <form id="upload-image-form" style="display:flex;gap:1rem;align-items:flex-end;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--color-border)">
+            <div class="form-group" style="flex:1;margin-bottom:0;">
+              <label class="form-label" for="upload-file-input">Загрузить новый файл в выбранную папку</label>
+              <input type="file" id="upload-file-input" class="form-input" accept="image/*" required>
+            </div>
+            <button type="submit" class="btn" style="width:auto;padding:0.9rem 2rem;">Загрузить с ПК</button>
+          </form>
+          <div id="upload-status" style="margin-top:0.75rem;font-size:0.9rem;"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==========================================
+       MODAL: ADD/EDIT GENERIC ITEM (Visual CRUD)
+       ========================================== -->
+  <div class="modal" id="item-modal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-item-title">Редактировать элемент</h3>
+        <button class="modal-close" onclick="closeItemModal()">&times;</button>
+      </div>
+      <form id="item-form">
+        <div class="modal-body">
+          <input type="hidden" id="item-index">
+          <input type="hidden" id="item-entity-type">
+          
+          <div class="form-group" id="grp-item-title">
+            <label class="form-label" for="item-title-input" id="lbl-item-title">Название</label>
+            <input type="text" id="item-title-input" class="form-input" required>
+          </div>
+
+          <div class="form-group" id="grp-item-tag">
+            <label class="form-label" for="item-tag-input" id="lbl-item-tag">Тег / Подпись</label>
+            <input type="text" id="item-tag-input" class="form-input">
+          </div>
+
+          <div class="form-group" id="grp-item-desc">
+            <label class="form-label" for="item-desc-input" id="lbl-item-desc">Описание / Текст</label>
+            <textarea id="item-desc-input" class="form-input" rows="3" style="resize:vertical;"></textarea>
+          </div>
+
+          <div class="form-group" id="grp-item-img">
+            <label class="form-label" id="lbl-item-img">Изображение (путь)</label>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <input type="text" id="item-img-input" class="form-input" placeholder="css/media/..." style="flex:1;min-width:200px;">
+              <button type="button" class="btn btn-secondary" id="item-img-upload-btn" style="width:auto;padding:0 1rem;font-size:0.85rem">Загрузить с ПК</button>
+              <button type="button" class="btn btn-secondary" onclick="openGallerySelectModal('item-img-input')" style="width:auto;padding:0 1rem;font-size:0.85rem">Выбрать из галереи</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" id="grp-item-extra1">
+              <label class="form-label" for="item-extra1-input" id="lbl-item-extra1">Доп. поле 1</label>
+              <input type="text" id="item-extra1-input" class="form-input">
+            </div>
+            <div class="form-group" id="grp-item-extra2">
+              <label class="form-label" for="item-extra2-input" id="lbl-item-extra2">Доп. поле 2</label>
+              <input type="text" id="item-extra2-input" class="form-input">
+            </div>
+          </div>
+
+          <div class="form-group" id="grp-item-features">
+            <label class="form-label" for="item-features-input" id="lbl-item-features">Список фич (по одной строке)</label>
+            <textarea id="item-features-input" class="form-input" rows="4" style="resize:vertical;"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeItemModal()">Отмена</button>
+          <button type="submit" class="btn" style="width:auto;padding:0.75rem 2rem;">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: ADD/EDIT ROOM
+       ========================================== -->
+  <div class="modal" id="room-modal">
+    <div class="modal-container" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-room-title">Добавить номер</h3>
+        <button class="modal-close" onclick="closeRoomModal()">&times;</button>
+      </div>
+      <form id="room-form">
+        <div class="modal-body">
+          <input type="hidden" id="room-index">
+          <input type="hidden" id="room-id">
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="room-title-input">Название номера</label>
+              <input type="text" id="room-title-input" class="form-input" placeholder="например: Люкс Премиум" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="room-category-input">Бейдж / Статус</label>
+              <input type="text" id="room-category-input" class="form-input" placeholder="например: Лидер продаж" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="room-price-input">Цена (сом / ночь)</label>
+              <input type="number" id="room-price-input" class="form-input" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="room-area-input">Площадь</label>
+              <input type="text" id="room-area-input" class="form-input" placeholder="25 м²" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="room-rooms-input">Кол-во комнат</label>
+              <input type="text" id="room-rooms-input" class="form-input" placeholder="2 комн." required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="room-guests-input">Вместимость</label>
+              <input type="text" id="room-guests-input" class="form-input" placeholder="до 3 мест" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="room-beds-input">Описание кроватей</label>
+              <input type="text" id="room-beds-input" class="form-input" placeholder="двуспальная кровать" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="room-desc-input">Описание номера</label>
+            <textarea id="room-desc-input" class="form-input" rows="3" required style="resize:vertical;"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Изображения номера (до 3 путей, через запятую)</label>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+              <input type="text" id="room-images-input" class="form-input" placeholder="css/media/nomadsPic/twin1.jpg, ..." required style="flex:1;min-width:200px;">
+              <button type="button" class="btn btn-secondary" id="room-img-upload-btn" style="width:auto;padding:0 1rem;font-size:0.85rem">Загрузить с ПК</button>
+              <button type="button" class="btn btn-secondary" onclick="openGallerySelectModal('room-images-input', true)" style="width:auto;padding:0 1rem;font-size:0.85rem">Выбрать из галереи</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="room-amenities-input">Удобства номера (каждое с новой строки)</label>
+            <textarea id="room-amenities-input" class="form-input" rows="4" required style="resize:vertical;"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeRoomModal()">Отмена</button>
+          <button type="submit" class="btn" style="width:auto;padding:0.75rem 2rem;">Сохранить номер</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: SELECT IMAGE FROM GALLERY
+       ========================================== -->
+  <div class="modal" id="gallery-select-modal">
+    <div class="modal-container" style="max-width: 800px; display: flex; flex-direction: column; max-height: 85vh;">
+      <div class="modal-header">
+        <h3 class="modal-title">Выбрать изображение из галереи</h3>
+        <button class="modal-close" onclick="closeGallerySelectModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="overflow: hidden; display: flex; flex-direction: column; gap: 1rem; flex: 1;">
+        <!-- Filters inside Modal -->
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <div class="form-group" style="flex: 1; min-width: 200px; margin-bottom: 0;">
+            <label class="form-label" style="font-size:0.8rem; margin-bottom:0.25rem;">Папка</label>
+            <select id="modal-gallery-folder" class="form-input" style="padding: 0.5rem; background: #1a303b; border-color: var(--color-border); color: #fff;">
+              <option value="">Все папки</option>
+              <option value="css/media">Основная папка (css/media)</option>
+              <option value="css/media/nomadsPic">Папка номеров (css/media/nomadsPic)</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex: 1; min-width: 200px; margin-bottom: 0;">
+            <label class="form-label" style="font-size:0.8rem; margin-bottom:0.25rem;">Поиск по имени</label>
+            <input type="text" id="modal-gallery-search" class="form-input" placeholder="Введите имя файла..." style="padding: 0.5rem; background: #1a303b; border-color: var(--color-border); color: #fff;">
+          </div>
+        </div>
+        
+        <!-- Images Grid inside Modal -->
+        <div id="modal-gallery-grid" style="flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 1rem; padding: 0.5rem; min-height: 250px;">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer" style="padding-top: 1rem; border-top: 1px solid var(--color-border); display: flex; justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeGallerySelectModal()">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       CLIENT SCRIPT
+       ========================================== -->
+  <script>
+    // Configuration
+    const API_URL = '/api';
+    
+    // State
+    let adminToken = localStorage.getItem('adminToken') || '';
+    let currentLeads = [];
+    let siteContent = null;
+    let allImages = [];
+
+    // Elements
+    const loginView = document.getElementById('login-view');
+    const dashboardView = document.getElementById('dashboard-view');
+    const loginForm = document.getElementById('login-form');
+    const passwordInput = document.getElementById('password');
+    const loginError = document.getElementById('login-error');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    // Init App
+    document.addEventListener('DOMContentLoaded', () => {
+      if (adminToken === 'nomad2026') {
+        showDashboard();
+      } else {
+        showLogin();
+      }
+    });
+
+    // Login Form Submit
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const password = passwordInput.value;
+      loginError.style.display = 'none';
+
+      try {
+        const response = await fetch(`${API_URL}/admin/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        
+        const data = await response.json();
+        
+        if (data.ok) {
+          adminToken = data.token;
+          localStorage.setItem('adminToken', adminToken);
+          showDashboard();
+        } else {
+          loginError.textContent = data.error || 'Неверный пароль';
+          loginError.style.display = 'block';
+        }
+      } catch (err) {
+        loginError.textContent = 'Ошибка связи с сервером';
+        loginError.style.display = 'block';
+      }
+    });
+
+    // Logout
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem('adminToken');
+      adminToken = '';
+      showLogin();
+    });
+
+    function showLogin() {
+      loginView.style.display = 'block';
+      dashboardView.style.display = 'none';
+      document.body.style.alignItems = 'center';
+      document.body.style.justifyContent = 'center';
+    }
+
+    async function showDashboard() {
+      loginView.style.display = 'none';
+      dashboardView.style.display = 'grid';
+      document.body.style.alignItems = 'stretch';
+      document.body.style.justifyContent = 'stretch';
+      
+      initTabs();
+      loadLeads();
+      await fetchSiteContent();
+      loadImages();
+
+      // Setup PC file upload fields
+      setupFileInput('upload-home-hero-bg-btn', 'home-hero-bg', '');
+      setupFileInput('upload-home-about-img-btn', 'home-about-img', '');
+      setupFileInput('item-img-upload-btn', 'item-img-input', '');
+      setupFileInput('room-img-upload-btn', 'room-images-input', 'nomadsPic');
+    }
+
+    // --- TAB SWITCHER ---
+    function initTabs() {
+      const menuItems = document.querySelectorAll('.menu-item[data-tab]');
+      const tabContents = document.querySelectorAll('.tab-content');
+
+      menuItems.forEach(item => {
+        item.addEventListener('click', () => {
+          const tabId = item.getAttribute('data-tab');
+          
+          menuItems.forEach(i => i.classList.remove('active'));
+          tabContents.forEach(c => c.classList.remove('active'));
+          
+          item.classList.add('active');
+          document.getElementById(tabId).classList.add('active');
+        });
+      });
+    }
+
+    // --- API HELPER ---
+    function getHeaders() {
+      return {
+        'Content-Type': 'application/json',
+        'x-admin-password': adminToken
+      };
+    }
+
+    // --- SITE CONTENT GET/POST ---
+    async function fetchSiteContent() {
+      try {
+        const res = await fetch(`${API_URL}/content`);
+        siteContent = await res.json();
+        
+        // Populate static settings forms
+        populateHomeForms();
+        populateSportForm();
+        populateKidsForm();
+        populateCorporateForm();
+        populateAboutForm();
+        populateContactsForm();
+        
+        // Render repeatable cards
+        renderAllGrids();
+      } catch (err) {
+        console.error('Failed to load content database', err);
+      }
+    }
+
+    async function saveSiteContent(successMsg = 'Контент сохранен!') {
+      try {
+        const res = await fetch(`${API_URL}/admin/content`, {
+          method: 'POST',
+          headers: getHeaders(),
+          body: JSON.stringify(siteContent)
+        });
+        const data = await res.json();
+        if (data.ok) {
+          alert(successMsg);
+          fetchSiteContent(); // reload and re-render
+        } else {
+          alert('Ошибка сохранения: ' + data.error);
+        }
+      } catch (err) {
+        alert('Не удалось сохранить изменения на сервере');
+      }
+    }
+
+    // --- LEADS LOGIC ---
+    async function loadLeads() {
+      const tbody = document.getElementById('leads-tbody');
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--color-text-muted);">Загрузка заявок...</td></tr>';
+      
+      try {
+        const res = await fetch(`${API_URL}/admin/leads`, {
+          headers: getHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to load leads');
+        const data = await res.json();
+        
+        currentLeads = data.sort((a, b) => b.id - a.id);
+        renderLeads('all');
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#FF5A5A;">Не удалось загрузить заявки. Проверьте пароль.</td></tr>';
+      }
+    }
+
+    function renderLeads(filter = 'all') {
+      const tbody = document.getElementById('leads-tbody');
+      tbody.innerHTML = '';
+      
+      const filtered = filter === 'all' 
+        ? currentLeads 
+        : currentLeads.filter(l => l.type === filter);
+        
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--color-text-muted);">Нет заявок в данной категории.</td></tr>';
+        return;
+      }
+      
+      filtered.forEach(lead => {
+        const tr = document.createElement('tr');
+        
+        let detailsHtml = '';
+        if (lead.type === 'booking') {
+          detailsHtml = `<strong>Заезд:</strong> ${lead.checkin}<br><strong>Выезд:</strong> ${lead.checkout}<br><strong>Гости:</strong> ${lead.guests} чел.<br><strong>Тип:</strong> ${lead.room_type || '-'}`;
+        } else if (lead.type === 'contact') {
+          detailsHtml = `<strong>Тема:</strong> ${lead.subject || '-'}<br><strong>Сообщение:</strong> ${lead.message || '-'}`;
+        } else if (lead.type === 'tour_constructor') {
+          detailsHtml = `<strong>Ночей:</strong> ${lead.nights}<br><strong>Комната:</strong> ${lead.room}<br><strong>Питание:</strong> ${lead.meal}<br><strong>Опции:</strong> ${Array.isArray(lead.extras) ? lead.extras.join(', ') : '-'}<br><strong>Итого:</strong> ${lead.total} сом`;
+        } else if (lead.type === 'corporate') {
+          detailsHtml = `<strong>Компания:</strong> ${lead.company}<br><strong>Гостей:</strong> ${lead.guests}<br><strong>Даты:</strong> ${lead.dates}<br><strong>Комм:</strong> ${lead.comment}`;
+        }
+
+        const dateFormatted = lead.timestamp ? new Date(lead.timestamp).toLocaleString('ru-RU') : '-';
+
+        tr.innerHTML = `
+          <td>${lead.id}</td>
+          <td>${dateFormatted}</td>
+          <td><span class="lead-badge badge-${lead.type}">${getTypeLabel(lead.type)}</span></td>
+          <td><strong>${lead.name || 'Без имени'}</strong></td>
+          <td>${lead.phone}<br><span style="font-size:0.8rem;color:var(--color-text-muted);">${lead.email || ''}</span></td>
+          <td style="font-size:0.85rem;line-height:1.4;">${detailsHtml}</td>
+          <td>
+            <button class="btn-action-delete" onclick="deleteLead(${lead.id})">Удалить</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function getTypeLabel(type) {
+      switch (type) {
+        case 'booking': return 'Отель';
+        case 'contact': return 'Контакт';
+        case 'tour_constructor': return 'Конструктор';
+        case 'corporate': return 'Корпоратив';
+        default: return type;
+      }
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderLeads(btn.getAttribute('data-filter'));
+      });
+    });
+
+    window.deleteLead = async function(id) {
+      if (!confirm('Вы уверены, что хотите удалить эту заявку?')) return;
+      
+      try {
+        const res = await fetch(`${API_URL}/admin/leads/${id}`, {
+          method: 'DELETE',
+          headers: getHeaders()
+        });
+        const data = await res.json();
+        if (data.ok) {
+          currentLeads = currentLeads.filter(l => l.id !== id);
+          const activeFilter = document.querySelector('.filter-btn.active').getAttribute('data-filter');
+          renderLeads(activeFilter);
+        } else {
+          alert('Ошибка удаления: ' + data.error);
+        }
+      } catch (err) {
+        alert('Не удалось связаться с сервером');
+      }
+    }
+
+    // --- FORM POPULATING LOGIC ---
+    function populateHomeForms() {
+      if (!siteContent || !siteContent.home) return;
+      const h = siteContent.home;
+      document.getElementById('home-hero-lbl').value = h.heroLabel || '';
+      document.getElementById('home-hero-title').value = h.heroTitle || '';
+      document.getElementById('home-hero-desc').value = h.heroDesc || '';
+      document.getElementById('home-hero-bg').value = h.heroBg || '';
+      
+      document.getElementById('home-about-tag').value = h.aboutTag || '';
+      document.getElementById('home-about-title').value = h.aboutTitle || '';
+      document.getElementById('home-about-desc1').value = h.aboutDesc1 || '';
+      document.getElementById('home-about-desc2').value = h.aboutDesc2 || '';
+      document.getElementById('home-about-img').value = h.aboutImg || '';
+      document.getElementById('home-about-badge-num').value = h.aboutBadgeNum || '';
+      document.getElementById('home-about-badge-txt').value = h.aboutBadgeText || '';
+      
+      const f = h.aboutFeatures || [];
+      document.getElementById('home-f1-title').value = f[0]?.title || '';
+      document.getElementById('home-f1-text').value = f[0]?.text || '';
+      document.getElementById('home-f2-title').value = f[1]?.title || '';
+      document.getElementById('home-f2-text').value = f[1]?.text || '';
+      document.getElementById('home-f3-title').value = f[2]?.title || '';
+      document.getElementById('home-f3-text').value = f[2]?.text || '';
+      document.getElementById('home-f4-title').value = f[3]?.title || '';
+      document.getElementById('home-f4-text').value = f[3]?.text || '';
+    }
+
+    function populateSportForm() {
+      if (!siteContent || !siteContent.sport) return;
+      const s = siteContent.sport;
+      document.getElementById('sport-hero-title').value = s.heroTitle || '';
+      document.getElementById('sport-hero-desc').value = s.heroDesc || '';
+      document.getElementById('sport-sports').value = Array.isArray(s.sports) ? s.sports.join('\n') : '';
+      
+      const mgr = s.manager || {};
+      document.getElementById('sport-mgr-name').value = mgr.name || '';
+      document.getElementById('sport-mgr-role').value = mgr.role || '';
+      document.getElementById('sport-mgr-phone').value = mgr.phone || '';
+      document.getElementById('sport-mgr-wa').value = mgr.whatsapp || '';
+      document.getElementById('sport-mgr-tg').value = mgr.telegram || '';
+    }
+
+    function populateKidsForm() {
+      if (!siteContent || !siteContent.kids) return;
+      const k = siteContent.kids;
+      document.getElementById('kids-hero-title').value = k.heroTitle || '';
+      document.getElementById('kids-hero-desc').value = k.heroDesc || '';
+      document.getElementById('kids-intro-title').value = k.introTitle || '';
+      document.getElementById('kids-intro-text').value = k.introText || '';
+    }
+
+    function populateCorporateForm() {
+      if (!siteContent || !siteContent.corporate) return;
+      const c = siteContent.corporate;
+      document.getElementById('corp-hero-title').value = c.heroTitle || '';
+      document.getElementById('corp-hero-desc').value = c.heroDesc || '';
+      document.getElementById('corp-intro-title').value = c.introTitle || '';
+      document.getElementById('corp-intro-text').value = c.introText || '';
+    }
+
+    function populateAboutForm() {
+      if (!siteContent || !siteContent.about) return;
+      const a = siteContent.about;
+      document.getElementById('about-hero-title').value = a.heroTitle || '';
+      document.getElementById('about-hero-desc').value = a.heroDesc || '';
+      document.getElementById('about-concept-title').value = a.conceptTitle || '';
+      document.getElementById('about-concept-text').value = a.conceptText || '';
+    }
+
+    function populateContactsForm() {
+      if (!siteContent || !siteContent.contacts) return;
+      const c = siteContent.contacts;
+      document.getElementById('contacts-phone').value = c.phone || '';
+      document.getElementById('contacts-email').value = c.email || '';
+      document.getElementById('contacts-wa').value = c.whatsapp || '';
+      document.getElementById('contacts-tg').value = c.telegram || '';
+      document.getElementById('contacts-ig').value = c.instagram || '';
+      document.getElementById('contacts-address').value = c.address || '';
+      document.getElementById('contacts-coords').value = c.mapCoords || '';
+    }
+
+    // --- GRID RENDERING LOGIC ---
+    function renderAllGrids() {
+      if (!siteContent) return;
+      
+      // Home tab
+      renderListCards('advantage', 'home-advantages-container', siteContent.home.advantages);
+      renderListCards('route', 'home-routes-container', siteContent.home.routes);
+      renderListCards('excursion', 'home-excursions-container', siteContent.home.aroundItems);
+      renderListCards('infrastructure', 'home-infra-container', siteContent.home.infraSlides);
+      renderListCards('offer', 'home-offers-container', siteContent.home.offers);
+      renderListCards('review', 'home-reviews-container', siteContent.home.reviews);
+      
+      // Rooms tab
+      renderRooms();
+      
+      // Sport tab
+      renderListCards('sport-venue', 'sport-venues-grid', siteContent.sport.venues);
+      renderListCards('sport-team', 'sport-teams-grid', siteContent.sport.teamFeatures);
+      
+      // Kids tab
+      renderListCards('kids-zone', 'kids-zones-grid', siteContent.kids.zones);
+      renderListCards('kids-mc', 'kids-mc-grid', siteContent.kids.masterclasses);
+      
+      // Corporate tab
+      renderListCards('corp-venue', 'corp-venues-grid', siteContent.corporate.venues);
+      renderListCards('corp-package', 'corp-packages-grid', siteContent.corporate.packages);
+      
+      // Programs tab
+      renderListCards('program', 'programs-list-container', siteContent.programs ? siteContent.programs.items : []);
+      
+      // About tab
+      renderListCards('about-stat', 'about-stats-grid', siteContent.about.stats);
+    }
+
+    function renderListCards(entityType, containerId, items) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+      
+      if (!items || items.length === 0) {
+        container.innerHTML = `<div style="grid-column: 1/-1; text-align:center; color:var(--color-text-muted); padding: 2rem;">Список пуст</div>`;
+        return;
+      }
+      
+      items.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card event-card';
+        
+        // Determine image preview
+        let imgHtml = '';
+        const imgUrl = item.image || item.flag || item.avatar || '';
+        if (imgUrl && typeof imgUrl === 'string' && imgUrl.trim() !== '' && entityType !== 'review') {
+          imgHtml = `<img src="${imgUrl}" class="event-card-img-preview" alt="Превью">`;
+        }
+        
+        // Determine tag/specs
+        const tagVal = item.tag || item.specs || item.from || item.badge || item.role || item.duration || item.price || item.time || '';
+        const tagHtml = tagVal ? `<div class="event-card-tag">${tagVal}</div>` : '';
+        
+        // Title
+        const titleVal = item.title || item.name || item.city || item.value || '';
+        const titleHtml = titleVal ? `<h4 class="event-card-title">${titleVal}</h4>` : '';
+        
+        // Description / body text
+        const descVal = item.desc || item.text || item.label || '';
+        const descHtml = descVal ? `<p class="event-card-desc">${descVal.replace(/\n/g, '<br>')}</p>` : '';
+        
+        // Additional info
+        let extraHtml = '';
+        if (entityType === 'route' && item.points) {
+          extraHtml = `<div style="font-size:0.8rem;color:var(--color-text-muted);margin-bottom:1rem;">
+            <strong>Точки:</strong> ${item.points.join(' → ')}
+          </div>`;
+        } else if (entityType === 'corp-package' && item.features) {
+          extraHtml = `<div style="font-size:0.8rem;color:var(--color-text-muted);margin-bottom:1rem;">
+            <strong>Опции:</strong> ${item.features.join(', ')}
+          </div>`;
+        } else if (entityType === 'offer') {
+          extraHtml = `<div style="font-size:0.8rem;color:var(--color-text-muted);margin-bottom:0.5rem;">
+            <strong>Иконка:</strong> ${item.icon || ''} | <strong>Срок:</strong> ${item.validity || ''}
+          </div>`;
+        } else if (entityType === 'review') {
+          extraHtml = `<div style="font-size:0.8rem;color:var(--color-text-muted);margin-bottom:0.5rem;">
+            <strong>Оценка:</strong> ${'★'.repeat(item.rating || 5)} | <strong>Инициал:</strong> ${item.avatar || ''}
+          </div>`;
+        } else if (entityType === 'kids-mc') {
+          extraHtml = `<div style="font-size:0.8rem;color:var(--color-text-muted);margin-bottom:0.5rem;">
+            <strong>Возраст:</strong> ${item.age || ''}
+          </div>`;
+        }
+        
+        card.innerHTML = `
+          ${imgHtml}
+          ${tagHtml}
+          ${titleHtml}
+          ${descHtml}
+          ${extraHtml}
+          <div class="event-card-footer" style="margin-top:auto;">
+            <button type="button" class="btn-event-edit" onclick="openItemModal('${entityType}', ${idx})">Редактировать</button>
+            <button type="button" class="btn-event-delete" onclick="deleteItem('${entityType}', ${idx})">Удалить</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // --- FORM SUBMISSIONS LOGIC ---
+    document.getElementById('home-hero-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!siteContent) return;
+      siteContent.home.heroLabel = document.getElementById('home-hero-lbl').value;
+      siteContent.home.heroTitle = document.getElementById('home-hero-title').value;
+      siteContent.home.heroDesc = document.getElementById('home-hero-desc').value;
+      siteContent.home.heroBg = document.getElementById('home-hero-bg').value;
+      saveSiteContent('Hero блок сохранен!');
+    });
+
+    document.getElementById('home-about-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!siteContent) return;
+      siteContent.home.aboutTag = document.getElementById('home-about-tag').value;
+      siteContent.home.aboutTitle = document.getElementById('home-about-title').value;
+      siteContent.home.aboutDesc1 = document.getElementById('home-about-desc1').value;
+      siteContent.home.aboutDesc2 = document.getElementById('home-about-desc2').value;
+      siteContent.home.aboutImg = document.getElementById('home-about-img').value;
+      siteContent.home.aboutBadgeNum = document.getElementById('home-about-badge-num').value;
+      siteContent.home.aboutBadgeText = document.getElementById('home-about-badge-txt').value;
+      
+      siteContent.home.aboutFeatures = [
+        { title: document.getElementById('home-f1-title').value, text: document.getElementById('home-f1-text').value },
+        { title: document.getElementById('home-f2-title').value, text: document.getElementById('home-f2-text').value },
+        { title: document.getElementById('home-f3-title').value, text: document.getElementById('home-f3-text').value },
+        { title: document.getElementById('home-f4-title').value, text: document.getElementById('home-f4-text').value }
+      ];
+      saveSiteContent('Раздел «Об отеле» сохранен!');
+    });
+
+    document.getElementById('sport-settings-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!siteContent) return;
+      siteContent.sport.heroTitle = document.getElementById('sport-hero-title').value;
+      siteContent.sport.heroDesc = document.getElementById('sport-hero-desc').value;
+      siteContent.sport.sports = document.getElementById('sport-sports').value.split('\n').map(s => s.trim()).filter(Boolean);
+      saveSiteContent('Введение раздела «Спорт» сохранено!');
+    });
+
+    document.getElementById('sport-mgr-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!siteContent) return;
+      siteContent.sport.manager = {
+        name: document.getElementById('sport-mgr-name').value,
+        role: document.getElementById('sport-mgr-role').value,
+        phone: document.getElementById('sport-mgr-phone').value,
+        whatsapp: document.getElementById('sport-mgr-wa').value,
+        telegram: document.getElementById('sport-mgr-tg').value
+      };
+      saveSiteContent('Контакты менеджера сохранены!');
+    });
+
+    document.getElementById('kids-settings-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!siteContent) return;
+      siteContent.kids.heroTitle = document.getElementById('kids-hero-title').value;
+      siteContent.kids.heroDesc = document.getElementById('kids-hero-desc').value;
+      siteContent.kids.introTitle = document.getElementById('kids-intro-title').value;
+      siteContent.kids.introText = document.getElementById('kids-intro-text').value;
+      saveSiteContent('Введение раздела «Семьям» сохранено!');
+    });
+
+    document.getElementById('corp-settings-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!siteContent) return;
+      siteContent.corporate.heroTitle = document.getElementById('corp-hero-title').value;
+      siteContent.corporate.heroDesc = document.getElementById('corp-hero-desc').value;
+      siteContent.corporate.introTitle = document.getElementById('corp-intro-title').value;
+      siteContent.corporate.introText = document.getElementById('corp-intro-text').value;
+      saveSiteContent('Введение раздела «Корпоративным» сохранено!');
+    });
+
+    document.getElementById('about-settings-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!siteContent) return;
+      siteContent.about.heroTitle = document.getElementById('about-hero-title').value;
+      siteContent.about.heroDesc = document.getElementById('about-hero-desc').value;
+      siteContent.about.conceptTitle = document.getElementById('about-concept-title').value;
+      siteContent.about.conceptText = document.getElementById('about-concept-text').value;
+      saveSiteContent('Концепция отеля сохранена!');
+    });
+
+    document.getElementById('contacts-edit-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!siteContent) return;
+      siteContent.contacts.phone = document.getElementById('contacts-phone').value;
+      siteContent.contacts.email = document.getElementById('contacts-email').value;
+      siteContent.contacts.whatsapp = document.getElementById('contacts-wa').value;
+      siteContent.contacts.telegram = document.getElementById('contacts-tg').value;
+      siteContent.contacts.instagram = document.getElementById('contacts-ig').value;
+      siteContent.contacts.address = document.getElementById('contacts-address').value;
+      siteContent.contacts.mapCoords = document.getElementById('contacts-coords').value;
+      saveSiteContent('Контактная информация сохранена!');
+    });
+
+    // --- REUSABLE DYNAMIC CRUD MODAL LOGIC ---
+    function getEntityArray(entityType) {
+      if (!siteContent) return [];
+      switch(entityType) {
+        case 'advantage': return siteContent.home.advantages;
+        case 'route': return siteContent.home.routes;
+        case 'excursion': return siteContent.home.aroundItems;
+        case 'infrastructure': return siteContent.home.infraSlides;
+        case 'offer': return siteContent.home.offers;
+        case 'review': return siteContent.home.reviews;
+        case 'sport-venue': return siteContent.sport.venues;
+        case 'sport-team': return siteContent.sport.teamFeatures;
+        case 'kids-zone': return siteContent.kids.zones;
+        case 'kids-mc': return siteContent.kids.masterclasses;
+        case 'corp-venue': return siteContent.corporate.venues;
+        case 'corp-package': return siteContent.corporate.packages;
+        case 'program': return siteContent.programs.items;
+        case 'about-stat': return siteContent.about.stats;
+        default: return [];
+      }
+    }
+
+    function getEntityLabel(entityType) {
+      switch(entityType) {
+        case 'advantage': return 'преимущество';
+        case 'route': return 'маршрут';
+        case 'excursion': return 'экскурсию';
+        case 'infrastructure': return 'объект инфраструктуры';
+        case 'offer': return 'акцию';
+        case 'review': return 'отзыв гостя';
+        case 'sport-venue': return 'спортивный объект';
+        case 'sport-team': return 'условие для сборов';
+        case 'kids-zone': return 'детскую зону';
+        case 'kids-mc': return 'мастер-класс';
+        case 'corp-venue': return 'корпоративную площадку';
+        case 'corp-package': return 'пакетное предложение';
+        case 'program': return 'программу отдыха';
+        case 'about-stat': return 'показатель отеля';
+        default: return 'элемент';
+      }
+    }
+
+    window.openItemModal = function(entityType, idx = null) {
+      document.getElementById('item-entity-type').value = entityType;
+      document.getElementById('item-index').value = idx !== null ? idx : '';
+      
+      const form = document.getElementById('item-form');
+      form.reset();
+      
+      // Modal fields wrappers
+      const grpTitle = document.getElementById('grp-item-title');
+      const grpTag = document.getElementById('grp-item-tag');
+      const grpDesc = document.getElementById('grp-item-desc');
+      const grpImg = document.getElementById('grp-item-img');
+      const grpExtra1 = document.getElementById('grp-item-extra1');
+      const grpExtra2 = document.getElementById('grp-item-extra2');
+      const grpFeatures = document.getElementById('grp-item-features');
+      
+      // Labels
+      const lblTitle = document.getElementById('lbl-item-title');
+      const lblTag = document.getElementById('lbl-item-tag');
+      const lblDesc = document.getElementById('lbl-item-desc');
+      const lblImg = document.getElementById('lbl-item-img');
+      const lblExtra1 = document.getElementById('lbl-item-extra1');
+      const lblExtra2 = document.getElementById('lbl-item-extra2');
+      const lblFeatures = document.getElementById('lbl-item-features');
+      
+      // Defaults setup
+      grpTitle.style.display = 'block';
+      grpTag.style.display = 'block';
+      grpDesc.style.display = 'block';
+      grpImg.style.display = 'none';
+      grpExtra1.style.display = 'none';
+      grpExtra2.style.display = 'none';
+      grpFeatures.style.display = 'none';
+      
+      lblTitle.textContent = 'Название';
+      lblTag.textContent = 'Тег / Подпись';
+      lblDesc.textContent = 'Описание / Текст';
+      
+      let item = null;
+      if (idx !== null) {
+        item = getEntityArray(entityType)[idx];
+      }
+      
+      document.getElementById('modal-item-title').textContent = (idx !== null ? 'Редактировать ' : 'Добавить ') + getEntityLabel(entityType);
+      
+      switch(entityType) {
+        case 'advantage':
+          lblTitle.textContent = 'Название преимущества';
+          lblTag.textContent = 'Иконка (эмодзи, например: 🏔)';
+          lblDesc.textContent = 'Описание преимущества';
+          if (item) {
+            document.getElementById('item-title-input').value = item.title || '';
+            document.getElementById('item-tag-input').value = item.icon || '';
+            document.getElementById('item-desc-input').value = item.desc || '';
+          }
+          break;
+          
+        case 'route':
+          grpImg.style.display = 'block';
+          grpExtra1.style.display = 'block';
+          grpFeatures.style.display = 'block';
+          grpDesc.style.display = 'none';
+          
+          lblTitle.textContent = 'Город назначения';
+          lblTag.textContent = 'Текст отправления (например: Из города)';
+          lblImg.textContent = 'Изображение флага (путь)';
+          lblExtra1.textContent = 'Время в пути';
+          lblFeatures.textContent = 'Пункты маршрута (по одному на строку)';
+          
+          if (item) {
+            document.getElementById('item-title-input').value = item.city || '';
+            document.getElementById('item-tag-input').value = item.from || '';
+            document.getElementById('item-img-input').value = item.flag || '';
+            document.getElementById('item-extra1-input').value = item.time || '';
+            document.getElementById('item-features-input').value = Array.isArray(item.points) ? item.points.join('\n') : '';
+          }
+          break;
+          
+        case 'excursion':
+          grpImg.style.display = 'block';
+          lblTitle.textContent = 'Название достопримечательности';
+          lblTag.textContent = 'Расстояние / Время (например: 5 мин пешком)';
+          lblDesc.textContent = 'Описание достопримечательности';
+          lblImg.textContent = 'Изображение (путь)';
+          
+          if (item) {
+            document.getElementById('item-title-input').value = item.title || '';
+            document.getElementById('item-tag-input').value = item.distance || '';
+            document.getElementById('item-desc-input').value = item.desc || '';
+            document.getElementById('item-img-input').value = item.image || '';
+          }
+          break;
+          
+        case 'infrastructure':
+          lblTitle.textContent = 'Название объекта';
+          lblTag.textContent = 'Иконка (эмодзи, например: 🏊)';
+          lblDesc.textContent = 'Описание объекта';
+          
+          if (item) {
+            document.getElementById('item-title-input').value = item.title || '';
+            document.getElementById('item-tag-input').value = item.icon || '';
+            document.getElementById('item-desc-input').value = item.desc || '';
+          }
+          break;
+          
+        case 'offer':
+          grpExtra1.style.display = 'block';
+          grpExtra2.style.display = 'block';
+          
+          lblTitle.textContent = 'Название акции';
+          lblTag.textContent = 'Бейдж скидки (например: -15%)';
+          lblDesc.textContent = 'Описание спецпредложения';
+          lblExtra1.textContent = 'Срок действия акции';
+          lblExtra2.textContent = 'Иконка акции (эмодзи, например: 📅)';
+          
+          if (item) {
+            document.getElementById('item-title-input').value = item.title || '';
+            document.getElementById('item-tag-input').value = item.badge || '';
+            document.getElementById('item-desc-input').value = item.desc || '';
+            document.getElementById('item-extra1-input').value = item.validity || '';
+            document.getElementById('item-extra2-input').value = item.icon || '';
+          }
+          break;
+          
+        case 'review':
+          grpExtra1.style.display = 'block';
+          grpExtra2.style.display = 'block';
+          
+          lblTitle.textContent = 'Имя гостя';
+          lblTag.textContent = 'Подпись (например: Тренер · Бишкек)';
+          lblDesc.textContent = 'Текст отзыва';
+          lblExtra1.textContent = 'Оценка (1-5)';
+          lblExtra2.textContent = 'Аватар (одна первая буква)';
+          
+          if (item) {
+            document.getElementById('item-title-input').value = item.name || '';
+            document.getElementById('item-tag-input').value = item.role || '';
+            document.getElementById('item-desc-input').value = item.text || '';
+            document.getElementById('item-extra1-input').value = item.rating || 5;
+            document.getElementById('item-extra2-input').value = item.avatar || '';
+          }
+          break;
+          
+        case 'sport-venue':
+          grpImg.style.display = 'block';
+          lblTitle.textContent = 'Название площадки';
+          lblTag.textContent = 'Параметры (например: 25х12 м · 4 дорожки)';
+          lblDesc.textContent = 'Описание площадки';
+          lblImg.textContent = 'Изображение (путь)';
+          
+          if (item) {
+            document.getElementById('item-title-input').value = item.title || '';
+            document.getElementById('item-tag-input').value = item.specs || '';
+            document.getElementById('item-desc-input').value = item.desc || '';
+            document.getElementById('item-img-input').value = item.image || '';
+          }
+          break;
+          
+        case 'sport-team':
+          grpTag.style.display = 'none';
+          lblTitle.textContent = 'Условие для сборов';
+          lblDesc.textContent = 'Описание условия';
+          
+          if (item) {
+            document.getElementById('item-title-input').value = item.title || '';
+            document.getElementById('item-desc-input').value = item.text || '';
+          }
+          break;
+          
+        case 'kids-zone':
+          grpImg.style.display = 'block';
+          grpTag.style.display = 'none';
+          lblTitle.textContent = 'Название зоны';
+          lblDesc.textContent = 'Описание зоны';
+          lblImg.textContent = 'Изображение (путь)';
+          
+          if (item) {
+            document.getElementById('item-title-input').value = item.title || '';
+            document.getElementById('item-desc-input').value = item.desc || '';
+            document.getElementById('item-img-input').value = item.image || '';
+          }
+          break;
+          
+        case 'kids-mc':
+          grpExtra1.style.display = 'block';
+          grpDesc.style.display = 'none';
+          lblTitle.textContent = 'Название мастер-класса';
+          lblTag.textContent = 'Время проведения (например: 10:30)';
+          lblExtra1.textContent = 'Возраст детей';
+          
+          if (item) {
+            document.getElementById('item-title-input').value = item.title || '';
+            document.getElementById('item-tag-input').value = item.time || '';
+            document.getElementById('item-extra1-input').value = item.age || '';
+          }
+          break;
+          
+        case 'corp-venue':
+          grpTag.style.display = 'none';
+          lblTitle.textContent = 'Название площадки';
+          lblDesc.textContent = 'Описание площадки';
+          
+          if (item) {
+            document.getElementById('item-title-input').value = item.title || '';
+            document.getElementById('item-desc-input').value = item.desc || '';
+          }
+          break;
+          
+        case 'corp-package':
+          grpFeatures.style.display = 'block';
+          grpDesc.style.display = 'none';
+          lblTitle.textContent = 'Название пакета';
+          lblTag.textContent = 'Стоимость пакета (например: 3 800 сом / чел)';
+          lblFeatures.textContent = 'Услуги пакета (каждая с новой строки)';
+          
+          if (item) {
+            document.getElementById('item-title-input').value = item.title || '';
+            document.getElementById('item-tag-input').value = item.price || '';
+            document.getElementById('item-features-input').value = Array.isArray(item.features) ? item.features.join('\n') : '';
+          }
+          break;
+          
+        case 'program':
+          grpImg.style.display = 'block';
+          grpExtra1.style.display = 'block';
+          
+          lblTitle.textContent = 'Название программы';
+          lblTag.textContent = 'Длительность (например: 7 дней / 6 ночей)';
+          lblDesc.textContent = 'Описание программы';
+          lblImg.textContent = 'Изображение (путь)';
+          lblExtra1.textContent = 'Стоимость';
+          
+          if (item) {
+            document.getElementById('item-title-input').value = item.title || '';
+            document.getElementById('item-tag-input').value = item.duration || '';
+            document.getElementById('item-desc-input').value = item.desc || '';
+            document.getElementById('item-img-input').value = item.image || '';
+            document.getElementById('item-extra1-input').value = item.price || '';
+          }
+          break;
+          
+        case 'about-stat':
+          grpTag.style.display = 'none';
+          lblTitle.textContent = 'Значение / Цифра (например: 1600 м)';
+          lblDesc.textContent = 'Описание показателя';
+          
+          if (item) {
+            document.getElementById('item-title-input').value = item.value || '';
+            document.getElementById('item-desc-input').value = item.label || '';
+          }
+          break;
+      }
+      
+      document.getElementById('item-modal').style.display = 'flex';
+    };
+
+    window.closeItemModal = function() {
+      document.getElementById('item-modal').style.display = 'none';
+    };
+
+    document.getElementById('item-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!siteContent) return;
+      
+      const entityType = document.getElementById('item-entity-type').value;
+      const idxStr = document.getElementById('item-index').value;
+      
+      const title = document.getElementById('item-title-input').value;
+      const tag = document.getElementById('item-tag-input').value;
+      const desc = document.getElementById('item-desc-input').value;
+      const img = document.getElementById('item-img-input').value;
+      const extra1 = document.getElementById('item-extra1-input').value;
+      const extra2 = document.getElementById('item-extra2-input').value;
+      const featuresText = document.getElementById('item-features-input').value;
+      
+      let itemObj = {};
+      switch (entityType) {
+        case 'advantage':
+          itemObj = { icon: tag, title, desc };
+          break;
+        case 'route':
+          itemObj = {
+            flag: img,
+            from: tag,
+            city: title,
+            time: extra1,
+            points: featuresText.split('\n').map(s => s.trim()).filter(Boolean)
+          };
+          break;
+        case 'excursion':
+          itemObj = { image: img, distance: tag, title, desc };
+          break;
+        case 'infrastructure':
+          itemObj = { icon: tag, title, desc };
+          break;
+        case 'offer':
+          itemObj = { badge: tag, icon: extra2, title, desc, validity: extra1 };
+          break;
+        case 'review':
+          itemObj = { name: title, role: tag, text: desc, rating: Number(extra1) || 5, avatar: extra2 };
+          break;
+        case 'sport-venue':
+          itemObj = { title, specs: tag, desc, image: img };
+          break;
+        case 'sport-team':
+          itemObj = { title, text: desc };
+          break;
+        case 'kids-zone':
+          itemObj = { title, image: img, desc };
+          break;
+        case 'kids-mc':
+          itemObj = { time: tag, title, age: extra1 };
+          break;
+        case 'corp-venue':
+          itemObj = { title, desc };
+          break;
+        case 'corp-package':
+          itemObj = {
+            title,
+            price: tag,
+            features: featuresText.split('\n').map(s => s.trim()).filter(Boolean)
+          };
+          break;
+        case 'program':
+          itemObj = { title, desc, price: extra1, duration: tag, image: img };
+          break;
+        case 'about-stat':
+          itemObj = { value: title, label: desc };
+          break;
+      }
+      
+      const targetArr = getEntityArray(entityType);
+      if (idxStr !== '') {
+        targetArr[Number(idxStr)] = itemObj;
+      } else {
+        targetArr.push(itemObj);
+      }
+      
+      closeItemModal();
+      saveSiteContent('Элемент успешно сохранен!');
+    });
+
+    window.deleteItem = function(entityType, idx) {
+      if (!confirm('Вы уверены, что хотите удалить этот элемент?')) return;
+      const targetArr = getEntityArray(entityType);
+      targetArr.splice(idx, 1);
+      saveSiteContent('Элемент удален!');
+    };
+
+    // --- ROOMS MANAGEMENT LOGIC ---
+    function renderRooms() {
+      const container = document.getElementById('admin-rooms-grid');
+      if (!container) return;
+      container.innerHTML = '';
+      
+      if (!siteContent || !siteContent.rooms || siteContent.rooms.length === 0) {
+        container.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--color-text-muted);">Номера отсутствуют</div>';
+        return;
+      }
+      
+      siteContent.rooms.forEach((room, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card event-card';
+        
+        const previewImg = (room.images && room.images[0]) ? room.images[0] : '';
+        const imgHtml = previewImg ? `<img src="${previewImg}" class="event-card-img-preview" alt="Превью">` : '';
+        
+        card.innerHTML = `
+          ${imgHtml}
+          <div class="event-card-tag">${room.category || ''}</div>
+          <h4 class="event-card-title">${room.title || 'Без названия'}</h4>
+          <p class="event-card-desc" style="-webkit-line-clamp:3; display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden;">
+            ${room.description || ''}
+          </p>
+          <div style="font-size:0.95rem; margin-bottom:1rem;">
+            <strong>Цена:</strong> <span style="color:var(--color-accent); font-weight:700;">${room.price || 0} сом</span> / ночь
+          </div>
+          <div style="font-size:0.8rem; color:var(--color-text-muted); margin-bottom:1rem;">
+            <strong>Параметры:</strong> ${room.area || ''} · ${room.rooms || ''} · ${room.guests || ''}
+          </div>
+          <div class="event-card-footer" style="margin-top:auto;">
+            <button type="button" class="btn-event-edit" onclick="openRoomModal(${idx})">Редактировать</button>
+            <button type="button" class="btn-event-delete" onclick="deleteRoom(${idx})">Удалить</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    const addRoomBtn = document.getElementById('open-add-room-btn');
+    if (addRoomBtn) {
+      addRoomBtn.addEventListener('click', () => {
+        openRoomModal();
+      });
+    }
+
+    window.openRoomModal = function(idx = null) {
+      const modal = document.getElementById('room-modal');
+      const form = document.getElementById('room-form');
+      form.reset();
+      
+      document.getElementById('room-index').value = idx !== null ? idx : '';
+      document.getElementById('modal-room-title').textContent = idx !== null ? 'Редактировать номер' : 'Добавить номер';
+      
+      if (idx !== null) {
+        const room = siteContent.rooms[idx];
+        document.getElementById('room-id').value = room.id || '';
+        document.getElementById('room-title-input').value = room.title || '';
+        document.getElementById('room-category-input').value = room.category || '';
+        document.getElementById('room-price-input').value = room.price || 0;
+        document.getElementById('room-area-input').value = room.area || '';
+        document.getElementById('room-rooms-input').value = room.rooms || '';
+        document.getElementById('room-guests-input').value = room.guests || '';
+        document.getElementById('room-beds-input').value = room.beds || '';
+        document.getElementById('room-desc-input').value = room.description || '';
+        document.getElementById('room-images-input').value = Array.isArray(room.images) ? room.images.join(', ') : (room.images || '');
+        document.getElementById('room-amenities-input').value = Array.isArray(room.amenities) ? room.amenities.join('\n') : (room.amenities || '');
+      } else {
+        document.getElementById('room-id').value = '';
+      }
+      
+      modal.style.display = 'flex';
+    };
+
+    window.closeRoomModal = function() {
+      document.getElementById('room-modal').style.display = 'none';
+    };
+
+    document.getElementById('room-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!siteContent) return;
+      
+      const idxStr = document.getElementById('room-index').value;
+      const title = document.getElementById('room-title-input').value;
+      const category = document.getElementById('room-category-input').value;
+      const price = Number(document.getElementById('room-price-input').value);
+      const area = document.getElementById('room-area-input').value;
+      const rooms = document.getElementById('room-rooms-input').value;
+      const guests = document.getElementById('room-guests-input').value;
+      const beds = document.getElementById('room-beds-input').value;
+      const description = document.getElementById('room-desc-input').value;
+      const images = document.getElementById('room-images-input').value.split(',').map(s => s.trim()).filter(Boolean);
+      const amenities = document.getElementById('room-amenities-input').value.split('\n').map(s => s.trim()).filter(Boolean);
+      
+      let id = document.getElementById('room-id').value;
+      if (!id) {
+        id = title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+        if (!id) id = 'room-' + Date.now();
+      }
+      
+      const roomObj = { id, category, title, area, rooms, guests, beds, description, price, images, amenities };
+      
+      if (idxStr !== '') {
+        siteContent.rooms[Number(idxStr)] = roomObj;
+      } else {
+        siteContent.rooms.push(roomObj);
+      }
+      
+      closeRoomModal();
+      saveSiteContent('Номер сохранен!');
+    });
+
+    window.deleteRoom = function(idx) {
+      if (!confirm('Вы уверены, что хотите удалить этот номер?')) return;
+      siteContent.rooms.splice(idx, 1);
+      saveSiteContent('Номер удален!');
+    };
+
+    // --- UPLOAD ASSISTANT FOR DIRECT FILE SELECTION ---
+    function setupFileInput(buttonId, inputId, folder = '') {
+      const btn = document.getElementById(buttonId);
+      const input = document.getElementById(inputId);
+      if (!btn || !input) return;
+      
+      btn.addEventListener('click', () => {
+        const fileSelector = document.createElement('input');
+        fileSelector.type = 'file';
+        fileSelector.accept = 'image/*';
+        fileSelector.style.display = 'none';
+        document.body.appendChild(fileSelector);
+        
+        fileSelector.addEventListener('change', async () => {
+          const file = fileSelector.files[0];
+          document.body.removeChild(fileSelector);
+          if (!file) return;
+          
+          const formData = new FormData();
+          formData.append('image', file);
+          
+          const originalText = btn.textContent;
+          btn.textContent = 'Загрузка...';
+          btn.disabled = true;
+          
+          try {
+            const res = await fetch(`/api/admin/upload?folder=${encodeURIComponent(folder)}`, {
+              method: 'POST',
+              headers: {
+                'x-admin-password': adminToken
+              },
+              body: formData
+            });
+            const data = await res.json();
+            
+            if (data.ok) {
+              if (inputId === 'room-images-input') {
+                const currentVal = input.value.trim();
+                if (currentVal) {
+                  input.value = currentVal + ', ' + data.url;
+                } else {
+                  input.value = data.url;
+                }
+              } else {
+                input.value = data.url;
+              }
+              alert(`Файл успешно загружен:\n${data.url}`);
+            } else {
+              alert('Ошибка загрузки: ' + data.error);
+            }
+          } catch (err) {
+            alert('Ошибка при связи с сервером для загрузки файла');
+          } finally {
+            btn.textContent = originalText;
+            btn.disabled = false;
+          }
+        });
+        
+        fileSelector.click();
+      });
+    }
+
+    // --- GALLERY SELECTOR MODAL LOGIC ---
+    let currentGalleryTargetInput = null;
+    let isMultipleSelection = false;
+
+    window.openGallerySelectModal = function(targetInputId, multiple = false) {
+      currentGalleryTargetInput = document.getElementById(targetInputId);
+      isMultipleSelection = multiple;
+      
+      // Reset filter fields
+      document.getElementById('modal-gallery-folder').value = '';
+      document.getElementById('modal-gallery-search').value = '';
+      
+      renderModalGallery();
+      document.getElementById('gallery-select-modal').style.display = 'flex';
+    };
+
+    window.closeGallerySelectModal = function() {
+      document.getElementById('gallery-select-modal').style.display = 'none';
+      currentGalleryTargetInput = null;
+    };
+
+    function renderModalGallery() {
+      const container = document.getElementById('modal-gallery-grid');
+      if (!container) return;
+      container.innerHTML = '';
+      
+      const folderVal = document.getElementById('modal-gallery-folder').value;
+      const searchVal = document.getElementById('modal-gallery-search').value.toLowerCase().trim();
+      
+      let filtered = allImages;
+      
+      // Filter by folder
+      if (folderVal) {
+        if (folderVal === 'css/media') {
+          filtered = allImages.filter(img => {
+            const rest = img.url.substring('css/media/'.length);
+            return !rest.includes('/');
+          });
+        } else {
+          filtered = allImages.filter(img => img.url.startsWith(folderVal + '/'));
+        }
+      }
+      
+      // Filter by search
+      if (searchVal) {
+        filtered = filtered.filter(img => img.name.toLowerCase().includes(searchVal) || img.url.toLowerCase().includes(searchVal));
+      }
+      
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:var(--color-text-muted); padding: 2rem;">Файлы не найдены</div>';
+        return;
+      }
+      
+      filtered.forEach(img => {
+        const card = document.createElement('div');
+        card.style.cssText = `
+          background: rgba(255,255,255,0.03);
+          border: 1px solid var(--color-border);
+          border-radius: 6px;
+          overflow: hidden;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          display: flex;
+          flex-direction: column;
+        `;
+        
+        card.addEventListener('mouseenter', () => {
+          card.style.borderColor = 'var(--color-accent)';
+          card.style.transform = 'translateY(-2px)';
+          card.style.boxShadow = '0 4px 10px rgba(0,0,0,0.3)';
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.borderColor = 'var(--color-border)';
+          card.style.transform = 'none';
+          card.style.boxShadow = 'none';
+        });
+        
+        const isSvg = img.url.endsWith('.svg');
+        const imgStyle = isSvg ? 'width: auto; height: 100%; object-fit: contain; background: #fff; padding: 0.5rem;' : 'width: 100%; height: 100%; object-fit: cover;';
+        
+        card.innerHTML = `
+          <div style="height: 90px; border-bottom: 1px solid var(--color-border); overflow: hidden; background: #0b151b; display: flex; align-items: center; justify-content: center;">
+            <img src="${img.url}" style="${imgStyle}">
+          </div>
+          <div style="padding: 0.5rem; font-size: 0.75rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;" title="${img.name}">
+            ${img.name}
+          </div>
+        `;
+        
+        card.addEventListener('click', () => {
+          if (!currentGalleryTargetInput) return;
+          
+          if (isMultipleSelection) {
+            const currentVal = currentGalleryTargetInput.value.trim();
+            if (currentVal) {
+              const paths = currentVal.split(',').map(s => s.trim()).filter(Boolean);
+              if (paths.includes(img.url)) {
+                alert('Этот файл уже выбран');
+                return;
+              }
+              if (paths.length >= 3) {
+                alert('Максимум 3 изображения для номера');
+                return;
+              }
+              paths.push(img.url);
+              currentGalleryTargetInput.value = paths.join(', ');
+            } else {
+              currentGalleryTargetInput.value = img.url;
+            }
+          } else {
+            currentGalleryTargetInput.value = img.url;
+          }
+          
+          currentGalleryTargetInput.style.borderColor = '#5AFF5A';
+          setTimeout(() => {
+            currentGalleryTargetInput.style.borderColor = '';
+          }, 1000);
+          
+          closeGallerySelectModal();
+        });
+        
+        container.appendChild(card);
+      });
+    }
+
+    // Bind event listeners to modal filter elements
+    document.addEventListener('DOMContentLoaded', () => {
+      const modalFolder = document.getElementById('modal-gallery-folder');
+      const modalSearch = document.getElementById('modal-gallery-search');
+      if (modalFolder) modalFolder.addEventListener('change', renderModalGallery);
+      if (modalSearch) modalSearch.addEventListener('input', renderModalGallery);
+    });
+
+    // Bind custom program modal button trigger to open generic item-modal instead
+    const addProgBtn = document.getElementById('open-add-program-modal-btn');
+    if (addProgBtn) {
+      addProgBtn.addEventListener('click', () => {
+        openItemModal('program');
+      });
+    }
+
+    // --- MEDIA GALLERY / FILES TAB LOGIC ---
+    async function loadImages() {
+      const container = document.getElementById('gallery-container');
+      if (!container) return;
+      container.innerHTML = '<div style="color:var(--color-text-muted);">Загрузка галереи...</div>';
+      
+      try {
+        const res = await fetch(`${API_URL}/admin/images`, {
+          headers: getHeaders()
+        });
+        if (!res.ok) throw new Error();
+        allImages = await res.json();
+        
+        renderGallery();
+      } catch (err) {
+        container.innerHTML = '<div style="color:#FF5A5A;">Не удалось загрузить файловый менеджер. Повторите авторизацию.</div>';
+      }
+    }
+
+    function renderGallery() {
+      const container = document.getElementById('gallery-container');
+      if (!container) return;
+      container.innerHTML = '';
+      
+      const folderSelect = document.getElementById('media-folder-select');
+      const searchInput = document.getElementById('media-search-input');
+      
+      const selectedFolder = folderSelect ? folderSelect.value : '';
+      const searchVal = searchInput ? searchInput.value.toLowerCase().trim() : '';
+      
+      let filtered = allImages;
+      
+      // 1. Filter by folder
+      if (selectedFolder) {
+        if (selectedFolder === 'css/media') {
+          filtered = allImages.filter(img => {
+            const rest = img.url.substring('css/media/'.length);
+            return !rest.includes('/');
+          });
+        } else {
+          filtered = allImages.filter(img => img.url.startsWith(selectedFolder + '/'));
+        }
+      }
+      
+      // 2. Filter by search
+      if (searchVal) {
+        filtered = filtered.filter(img => img.name.toLowerCase().includes(searchVal) || img.url.toLowerCase().includes(searchVal));
+      }
+      
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:var(--color-text-muted); padding: 2rem;">Файлы не найдены</div>';
+        return;
+      }
+      
+      filtered.forEach(img => {
+        const div = document.createElement('div');
+        div.className = 'card event-card';
+        div.style.padding = '0.75rem';
+        div.style.display = 'flex';
+        div.style.flexDirection = 'column';
+        
+        div.innerHTML = `
+          <div style="position:relative; aspect-ratio:4/3; border-radius:var(--radius-sm); overflow:hidden; background:#11222E; border:1px solid var(--color-border); margin-bottom:0.75rem;">
+            <img src="${img.url}" style="width:100%; height:100%; object-fit:cover;" alt="${img.name}">
+            <button class="delete-overlay" onclick="deleteImage(event, '${img.url}')">✖</button>
+          </div>
+          <div style="font-size:0.85rem; font-weight:600; color:var(--color-white); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-bottom:0.25rem;" title="${img.name}">${img.name}</div>
+          <div style="font-size:0.7rem; color:var(--color-text-muted); margin-bottom:0.5rem;">${img.size}</div>
+          <div style="font-size:0.7rem; background:rgba(0,0,0,0.3); padding:0.4rem; border-radius:4px; font-family:monospace; word-break:break-all; margin-bottom:0.75rem; border:1px solid var(--color-border); cursor:pointer;" onclick="copyToClipboard('${img.url}')" title="Нажмите, чтобы скопировать путь">${img.url}</div>
+          
+          <div style="display:flex; gap:0.5rem; margin-top:auto;">
+            <button type="button" class="btn btn-secondary" style="font-size:0.75rem; padding:0.4rem; flex:1;" onclick="replaceImageDialog('${img.url}')">Заменить</button>
+            <button type="button" class="btn-event-delete" style="font-size:0.75rem; padding:0.4rem;" onclick="deleteImage(event, '${img.url}')">Удалить</button>
+          </div>
+        `;
+        
+        container.appendChild(div);
+      });
+    }
+
+    const folderSelect = document.getElementById('media-folder-select');
+    if (folderSelect) {
+      folderSelect.addEventListener('change', renderGallery);
+    }
+    const searchInput = document.getElementById('media-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', renderGallery);
+    }
+
+    window.copyToClipboard = function(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert(`Путь скопирован в буфер обмена:\n${text}`);
+      }).catch(err => {
+        alert('Не удалось скопировать путь');
+      });
+    };
+
+    window.replaceImageDialog = function(targetUrl) {
+      const fileSelector = document.createElement('input');
+      fileSelector.type = 'file';
+      fileSelector.accept = 'image/*';
+      
+      fileSelector.addEventListener('change', async () => {
+        const file = fileSelector.files[0];
+        if (!file) return;
+        
+        const formData = new FormData();
+        formData.append('image', file);
+        formData.append('target', targetUrl);
+        
+        try {
+          const res = await fetch('/api/admin/replace-image', {
+            method: 'POST',
+            headers: {
+              'x-admin-password': adminToken
+            },
+            body: formData
+          });
+          const data = await res.json();
+          
+          if (data.ok) {
+            alert(`Изображение успешно заменено!`);
+            loadImages();
+          } else {
+            alert('Ошибка при замене: ' + data.error);
+          }
+        } catch (err) {
+          alert('Ошибка при связи с сервером');
+        }
+      });
+      
+      fileSelector.click();
+    };
+
+    window.deleteImage = async function(event, url) {
+      event.stopPropagation();
+      if (!confirm(`Удалить файл ${url}? Это действие нельзя отменить, убедитесь, что картинка не используется на сайте!`)) return;
+
+      try {
+        const res = await fetch(`${API_URL}/admin/images`, {
+          method: 'DELETE',
+          headers: getHeaders(),
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          loadImages();
+        } else {
+          alert('Ошибка удаления: ' + data.error);
+        }
+      } catch (err) {
+        alert('Ошибка при попытке удалить файл');
+      }
+    };
+
+    // New folder creation
+    const createFolderBtn = document.getElementById('create-folder-btn');
+    if (createFolderBtn) {
+      createFolderBtn.addEventListener('click', async () => {
+        const folderInput = document.getElementById('new-folder-input');
+        const folderName = folderInput.value.trim();
+        if (!folderName) {
+          alert('Введите имя папки');
+          return;
+        }
+        
+        try {
+          const res = await fetch('/api/admin/create-folder', {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify({ folderName })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            alert(data.message);
+            folderInput.value = '';
+            
+            // Add option to select list
+            const select = document.getElementById('media-folder-select');
+            const opt = document.createElement('option');
+            opt.value = `css/media/${folderName}`;
+            opt.textContent = `Папка ${folderName} (css/media/${folderName})`;
+            select.appendChild(opt);
+            
+            loadImages();
+          } else {
+            alert('Ошибка: ' + data.error);
+          }
+        } catch (err) {
+          alert('Не удалось связаться с сервером');
+        }
+      });
+    }
+
+    // Image Upload general form
+    const uploadForm = document.getElementById('upload-image-form');
+    const fileUploaderInput = document.getElementById('upload-file-input');
+    const uploadStatus = document.getElementById('upload-status');
+
+    if (uploadForm) {
+      uploadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const file = fileUploaderInput.files[0];
+        if (!file) return;
+
+        const folderVal = folderSelect ? folderSelect.value : '';
+        let folderParam = '';
+        if (folderVal.startsWith('css/media/')) {
+          folderParam = folderVal.substring('css/media/'.length);
+        }
+
+        const formData = new FormData();
+        formData.append('image', file);
+
+        uploadStatus.style.color = 'var(--color-text)';
+        uploadStatus.textContent = 'Файл загружается...';
+
+        try {
+          const res = await fetch(`/api/admin/upload?folder=${encodeURIComponent(folderParam)}`, {
+            method: 'POST',
+            headers: {
+              'x-admin-password': adminToken
+            },
+            body: formData
+          });
+          const data = await res.json();
+          
+          if (data.ok) {
+            uploadStatus.style.color = '#5AFF5A';
+            uploadStatus.textContent = `Загружено успешно! URL: ${data.url}`;
+            uploadForm.reset();
+            loadImages();
+          } else {
+            uploadStatus.style.color = '#FF5A5A';
+            uploadStatus.textContent = `Ошибка: ${data.error}`;
+          }
+        } catch (err) {
+          uploadStatus.style.color = '#FF5A5A';
+          uploadStatus.textContent = 'Ошибка загрузки на сервер';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

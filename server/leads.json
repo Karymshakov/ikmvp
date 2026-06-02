@@ -1,0 +1,27 @@
+[
+  {
+    "id": 1,
+    "timestamp": "2026-06-02T21:35:59.028Z",
+    "type": "tour_constructor",
+    "name": "Не указано",
+    "phone": "Не указано",
+    "room": "Стандарт Twin",
+    "meal": "Полупансион",
+    "nights": 3,
+    "guests": 2,
+    "extras": [],
+    "total": 36000
+  },
+  {
+    "id": 2,
+    "timestamp": "2026-06-02T21:36:11.341Z",
+    "type": "booking",
+    "name": "Данияр",
+    "phone": "+996550600791",
+    "checkin": "2026-06-03",
+    "checkout": "2026-06-06",
+    "guests": "2",
+    "room_type": "",
+    "comment": ""
+  }
+]
