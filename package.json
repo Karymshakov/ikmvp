@@ -1,0 +1,13 @@
+{
+  "name": "nomad-camp",
+  "version": "1.0.0",
+  "description": "Nomad Camp website and backend",
+  "main": "server/server.js",
+  "scripts": {
+    "build": "cd server && npm install",
+    "start": "node server/server.js"
+  },
+  "engines": {
+    "node": ">=14"
+  }
+}
