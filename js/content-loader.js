@@ -489,7 +489,7 @@ function hydrateHomePage(content) {
     const optionContainers = document.querySelectorAll('.constructor-options');
     optionContainers.forEach(container => {
       const title = container.previousElementSibling?.textContent || '';
-      if (title.includes('Тип номера')) {
+      if (title.includes('Тип номера') || title.includes('Категория номера')) {
         container.innerHTML = '';
         content.rooms.forEach(r => {
           const div = document.createElement('div');

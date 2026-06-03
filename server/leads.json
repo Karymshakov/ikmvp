@@ -23,5 +23,45 @@
     "guests": "2",
     "room_type": "",
     "comment": ""
+  },
+  {
+    "id": 3,
+    "timestamp": "2026-06-03T11:53:31.346Z",
+    "type": "tour_constructor",
+    "name": "Иван Тест",
+    "phone": "+79998887766",
+    "room": "Стандарт",
+    "meal": "Только завтраки",
+    "nights": 3,
+    "guests": 2,
+    "extras": [
+      "Бассейн и зал",
+      "Экскурсия: Водопады Барскоон"
+    ],
+    "total": 21500
+  },
+  {
+    "id": 4,
+    "timestamp": "2026-06-03T12:44:35.954Z",
+    "type": "booking",
+    "name": "Ivan",
+    "phone": "123456789",
+    "checkin": "2026-06-10",
+    "checkout": "2026-06-15",
+    "guests": "2",
+    "room_type": "",
+    "comment": ""
+  },
+  {
+    "id": 5,
+    "timestamp": "2026-06-03T12:45:05.918Z",
+    "type": "booking",
+    "name": "Ivan",
+    "phone": "12345",
+    "checkin": "2026-06-04",
+    "checkout": "2026-06-07",
+    "guests": "2",
+    "room_type": "",
+    "comment": ""
   }
 ]

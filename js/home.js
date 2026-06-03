@@ -4,38 +4,40 @@
  */
 
 // ─── Tour Constructor ─────────────────────────────────────
+// ─── Tour Constructor ─────────────────────────────────────
 const PRICES = {
   rooms: {
-    twin:    { price: 4500, label: 'Стандарт Twin' },
-    queen:   { price: 6800, label: 'Стандарт Queen' },
-    comfort: { price: 9200, label: 'Комфорт' }
+    twin:    { price: 4500, label: 'Стандарт' },
+    comfort: { price: 9200, label: 'Комфорт' },
+    family:  { price: 14800, label: 'Семейный' }
   },
   meals: {
-    none:      { price: 0,    label: 'Без питания' },
-    breakfast: { price: 700,  label: 'Завтраки' },
-    half:      { price: 1500, label: 'Полупансион' },
-    full:      { price: 2200, label: 'Всё включено' }
+    breakfast: { price: 700,  label: 'Только завтраки' },
+    full:      { price: 2200, label: 'Полный пансион (3-разовое)' },
+    special:   { price: 2800, label: 'А-ля карт / Спец. рацион' }
   },
   extras: {
-    sport:       { price: 800,  label: 'Спорт-блок',       icon: '🏊' },
-    excursion:   { price: 1200, label: 'Экскурсии',         icon: '🏔' },
-    gamezone:    { price: 500,  label: 'Game Zone',          icon: '🎮' },
-    transfer:    { price: 1500, label: 'Трансфер',           icon: '🚐' }
+    pool_gym:      { price: 800,  label: 'Бассейн и зал', icon: '🏊' },
+    gamezone:      { price: 500,  label: 'Game Zone доступ', icon: '🎮' },
+    kids_animator: { price: 600,  label: 'Детская комната / Аниматор', icon: '🧒' },
+    coworking:     { price: 400,  label: 'Коворкинг', icon: '💻' },
+    massage:       { price: 1500, label: 'Массаж', icon: '💆' }
+  },
+  excursions: {
+    none:      { price: 0,    label: 'Без экскурсии' },
+    skazka:    { price: 2000, label: 'Каньон «Сказка»' },
+    barskoon:  { price: 2500, label: 'Водопады Барскоон' },
+    jety_oguz: { price: 3000, label: 'Ущелье Джети-Огуз' }
   }
 };
 
-const GROUP_BONUS = {
-  5:  { discount: 0.05, label: '5% скидка для группы 5+' },
-  10: { discount: 0.10, label: '10% скидка для группы 10+' },
-  20: { discount: 0.15, label: '15% скидка для группы 20+' }
-};
-
 const state = {
-  room:    'twin',
-  meal:    'none',
-  nights:  3,
-  guests:  2,
-  extras:  new Set()
+  room:      'twin',
+  meal:      'breakfast',
+  nights:    3,
+  guests:    2,
+  extras:    new Set(),
+  excursion: 'none'
 };
 
 function calcTotal() {
@@ -46,25 +48,22 @@ function calcTotal() {
     extrasPrice += PRICES.extras[key].price * state.nights;
   });
 
-  let total = roomPrice + mealPrice + extrasPrice;
+  const excursionPrice = PRICES.excursions[state.excursion].price * state.guests;
 
-  // Group bonus
+  let total = roomPrice + mealPrice + extrasPrice + excursionPrice;
+
+  // Group bonus: >= 10 guests get 15% discount
   let bonusText = '';
-  const bonusKeys = Object.keys(GROUP_BONUS).map(Number).sort((a,b) => b - a);
-  for (const minGuests of bonusKeys) {
-    if (state.guests >= minGuests) {
-      const disc = GROUP_BONUS[minGuests];
-      total = Math.round(total * (1 - disc.discount));
-      bonusText = disc.label;
-      break;
-    }
+  if (state.guests >= 10) {
+    total = Math.round(total * 0.85);
+    bonusText = 'Применяется групповая скидка 15%';
   }
 
-  return { total, roomPrice, mealPrice, extrasPrice, bonusText };
+  return { total, roomPrice, mealPrice, extrasPrice, excursionPrice, bonusText };
 }
 
 function updateSummary() {
-  const { total, roomPrice, mealPrice, extrasPrice, bonusText } = calcTotal();
+  const { total, roomPrice, mealPrice, extrasPrice, excursionPrice, bonusText } = calcTotal();
 
   const fmt = n => n.toLocaleString('ru-RU') + ' сом';
 
@@ -73,6 +72,7 @@ function updateSummary() {
   if (el('sum-room'))    el('sum-room').textContent    = fmt(roomPrice);
   if (el('sum-meal'))    el('sum-meal').textContent    = fmt(mealPrice);
   if (el('sum-extras'))  el('sum-extras').textContent  = fmt(extrasPrice);
+  if (el('sum-excursion')) el('sum-excursion').textContent = fmt(excursionPrice);
   if (el('sum-total'))   el('sum-total').textContent   = fmt(total);
   if (el('sum-nights'))  el('sum-nights').textContent  = `${state.nights} ночей`;
   if (el('sum-guests'))  el('sum-guests').textContent  = `${state.guests} гостей`;
@@ -87,6 +87,11 @@ function updateSummary() {
     el('sum-meal-label').textContent = PRICES.meals[state.meal].label;
   }
 
+  // Excursion label
+  if (el('sum-excursion-label')) {
+    el('sum-excursion-label').textContent = PRICES.excursions[state.excursion].label;
+  }
+
   // Bonus
   const bonusEl = el('sum-bonus');
   if (bonusEl) {
@@ -99,9 +104,78 @@ function updateSummary() {
   }
 }
 
+function initConstructorDates() {
+  const checkIn = document.getElementById('const-checkin');
+  const checkOut = document.getElementById('const-checkout');
+  if (!checkIn || !checkOut) return;
+
+  const today = new Date();
+  const nextDay = new Date(today);
+  nextDay.setDate(today.getDate() + 1);
+  const endDay = new Date(today);
+  endDay.setDate(today.getDate() + 4);
+
+  let fpIn, fpOut;
+
+  const updateNightsFromDates = () => {
+    if (!checkIn.value || !checkOut.value) return;
+    const inDate = new Date(checkIn.value);
+    const outDate = new Date(checkOut.value);
+    const timeDiff = outDate.getTime() - inDate.getTime();
+    let computedNights = Math.ceil(timeDiff / (1000 * 3600 * 24));
+    if (isNaN(computedNights) || computedNights < 1) {
+      computedNights = 1;
+    }
+    state.nights = computedNights;
+    updateSummary();
+  };
+
+  fpIn = flatpickr(checkIn, {
+    locale: "ru",
+    dateFormat: "Y-m-d",
+    altInput: true,
+    altFormat: "d.m.Y",
+    altInputClass: "constructor-date-input",
+    minDate: "today",
+    defaultDate: nextDay,
+    onChange: function(selectedDates) {
+      if (selectedDates.length > 0) {
+        const minOut = new Date(selectedDates[0]);
+        minOut.setDate(minOut.getDate() + 1);
+        fpOut.set("minDate", minOut);
+        
+        // If current checkout is <= new checkin, auto-update it
+        const currentOut = fpOut.selectedDates[0];
+        if (currentOut && currentOut <= selectedDates[0]) {
+          fpOut.setDate(minOut);
+        }
+      }
+      updateNightsFromDates();
+    }
+  });
+
+  fpOut = flatpickr(checkOut, {
+    locale: "ru",
+    dateFormat: "Y-m-d",
+    altInput: true,
+    altFormat: "d.m.Y",
+    altInputClass: "constructor-date-input",
+    minDate: nextDay,
+    defaultDate: endDay,
+    onChange: function() {
+      updateNightsFromDates();
+    }
+  });
+
+  updateNightsFromDates();
+}
+
 function initConstructor() {
   const container = document.querySelector('.constructor-section');
   if (!container) return;
+
+  // Init Dates
+  initConstructorDates();
 
   // Room options
   container.querySelectorAll('[data-room]').forEach(btn => {
@@ -122,28 +196,6 @@ function initConstructor() {
       updateSummary();
     });
   });
-
-  // Nights
-  const nightsMinus = document.getElementById('nights-minus');
-  const nightsPlus  = document.getElementById('nights-plus');
-  const nightsVal   = document.getElementById('nights-value');
-
-  if (nightsMinus && nightsPlus && nightsVal) {
-    nightsMinus.addEventListener('click', () => {
-      if (state.nights > 1) {
-        state.nights--;
-        nightsVal.textContent = state.nights;
-        updateSummary();
-      }
-    });
-    nightsPlus.addEventListener('click', () => {
-      if (state.nights < 30) {
-        state.nights++;
-        nightsVal.textContent = state.nights;
-        updateSummary();
-      }
-    });
-  }
 
   // Guests
   const guestsMinus = document.getElementById('guests-minus');
@@ -179,9 +231,18 @@ function initConstructor() {
     });
   });
 
-  // Initial state
+  // Excursions select
+  const excursionSelect = document.getElementById('constructor-excursion');
+  if (excursionSelect) {
+    excursionSelect.addEventListener('change', () => {
+      state.excursion = excursionSelect.value;
+      updateSummary();
+    });
+  }
+
+  // Initial state active classes
   const firstRoom = container.querySelector('[data-room="twin"]');
-  const firstMeal = container.querySelector('[data-meal="none"]');
+  const firstMeal = container.querySelector('[data-meal="breakfast"]');
   if (firstRoom) firstRoom.classList.add('is-selected');
   if (firstMeal) firstMeal.classList.add('is-selected');
 
@@ -214,26 +275,45 @@ function initBookingBar() {
   const checkOut = document.getElementById('checkout-date');
   if (!checkIn || !checkOut) return;
 
-  // Set default dates: today + 1, today + 4
   const today = new Date();
   const nextDay = new Date(today);
   nextDay.setDate(today.getDate() + 1);
   const endDay = new Date(today);
   endDay.setDate(today.getDate() + 4);
 
-  const fmt = d => d.toISOString().split('T')[0];
-  checkIn.min  = fmt(today);
-  checkIn.value = fmt(nextDay);
-  checkOut.min  = fmt(nextDay);
-  checkOut.value = fmt(endDay);
+  let fpIn, fpOut;
 
-  checkIn.addEventListener('change', () => {
-    const minOut = new Date(checkIn.value);
-    minOut.setDate(minOut.getDate() + 1);
-    checkOut.min   = fmt(minOut);
-    if (checkOut.value <= checkIn.value) {
-      checkOut.value = fmt(minOut);
+  fpIn = flatpickr(checkIn, {
+    locale: "ru",
+    dateFormat: "Y-m-d",
+    altInput: true,
+    altFormat: "d.m.Y",
+    altInputClass: "booking-bar-input",
+    minDate: "today",
+    defaultDate: nextDay,
+    onChange: function(selectedDates) {
+      if (selectedDates.length > 0) {
+        const minOut = new Date(selectedDates[0]);
+        minOut.setDate(minOut.getDate() + 1);
+        fpOut.set("minDate", minOut);
+        
+        // If current checkout is <= new checkin, auto-update it
+        const currentOut = fpOut.selectedDates[0];
+        if (currentOut && currentOut <= selectedDates[0]) {
+          fpOut.setDate(minOut);
+        }
+      }
     }
+  });
+
+  fpOut = flatpickr(checkOut, {
+    locale: "ru",
+    dateFormat: "Y-m-d",
+    altInput: true,
+    altFormat: "d.m.Y",
+    altInputClass: "booking-bar-input",
+    minDate: nextDay,
+    defaultDate: endDay
   });
 }
 
@@ -244,6 +324,31 @@ function initBookingForm() {
 
   form.addEventListener('submit', async function(e) {
     e.preventDefault();
+
+    const nameInput = form.querySelector('[name="name"]');
+    const phoneInput = form.querySelector('[name="phone"]');
+    const checkinInput = form.querySelector('[name="checkin"]');
+    const checkoutInput = form.querySelector('[name="checkout"]');
+
+    const name = nameInput ? nameInput.value.trim() : '';
+    const phone = phoneInput ? phoneInput.value.trim() : '';
+    const checkin = checkinInput ? checkinInput.value : '';
+    const checkout = checkoutInput ? checkoutInput.value : '';
+
+    let errors = [];
+    if (!checkin) errors.push('Дата заезда не выбрана.');
+    if (!checkout) errors.push('Дата выезда не выбрана.');
+    if (checkin && checkout && new Date(checkout) <= new Date(checkin)) {
+      errors.push('Дата выезда должна быть позже даты заезда.');
+    }
+    if (!name || name.length < 2) errors.push('Введите корректное имя (не менее 2 символов).');
+    if (!phone || phone.length < 5) errors.push('Введите корректный номер телефона.');
+
+    if (errors.length > 0) {
+      alert('Пожалуйста, заполните все данные:\n- ' + errors.join('\n- '));
+      return;
+    }
+
     const btn = form.querySelector('button[type="submit"]');
     if (btn) {
       btn.disabled = true;
@@ -251,11 +356,11 @@ function initBookingForm() {
     }
 
     const data = {
-      name:     form.querySelector('[name="name"]')?.value || '',
-      phone:    form.querySelector('[name="phone"]')?.value || '',
-      checkin:  form.querySelector('[name="checkin"]')?.value || '',
-      checkout: form.querySelector('[name="checkout"]')?.value || '',
-      guests:   form.querySelector('[name="guests"]')?.value || 1,
+      name,
+      phone,
+      checkin,
+      checkout,
+      guests:   form.querySelector('[name="guests"]')?.value || 2,
     };
 
     try {
@@ -284,7 +389,8 @@ function initBookingForm() {
 function showFormSuccess(form) {
   const success = form.querySelector('.form-success');
   if (success) {
-    form.querySelectorAll('.form-group, .btn').forEach(el => el.style.display = 'none');
+    // Hide inputs/labels in booking bar fields and the submit button
+    form.querySelectorAll('.booking-bar-field, .booking-bar-btn').forEach(el => el.style.display = 'none');
     success.classList.add('is-visible');
   }
 }
@@ -295,27 +401,54 @@ function initConstructorSubmit() {
   if (!btn) return;
 
   btn.addEventListener('click', async () => {
+    const name = prompt('Введите ваше имя:');
+    if (name === null) return; // user cancelled
+    const cleanName = name.trim();
+    if (!cleanName) {
+      alert('Пожалуйста, введите имя для бронирования.');
+      return;
+    }
+
+    const phone = prompt('Введите ваш номер телефона для связи:');
+    if (phone === null) return; // user cancelled
+    const cleanPhone = phone.trim();
+    if (!cleanPhone) {
+      alert('Пожалуйста, введите номер телефона для связи.');
+      return;
+    }
+
+    const extrasArray = Array.from(state.extras).map(k => PRICES.extras[k].label);
+    if (state.excursion && state.excursion !== 'none') {
+      extrasArray.push(`Экскурсия: ${PRICES.excursions[state.excursion].label}`);
+    }
+
     const { total } = calcTotal();
     const data = {
       type:    'tour',
+      name:    cleanName,
+      phone:   cleanPhone,
       room:    PRICES.rooms[state.room].label,
       meal:    PRICES.meals[state.meal].label,
       nights:  state.nights,
       guests:  state.guests,
-      extras:  Array.from(state.extras).map(k => PRICES.extras[k].label),
+      extras:  extrasArray,
       total:   total
     };
 
     try {
-      await fetch('/api/tour', {
+      const res = await fetch('/api/tour', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
-    } catch {}
-
-    // Show modal or redirect
-    alert(`Ваша заявка на ${total.toLocaleString('ru-RU')} сом принята! Наш менеджер свяжется с вами.`);
+      if (res.ok) {
+        alert(`Ваша заявка на ${total.toLocaleString('ru-RU')} сом принята! Наш менеджер свяжется с вами по номеру ${cleanPhone}.`);
+      } else {
+        alert('Ошибка при отправке заявки. Пожалуйста, свяжитесь с нами по телефону.');
+      }
+    } catch {
+      alert('Ошибка соединения с сервером. Пожалуйста, попробуйте позже.');
+    }
   });
 }
 

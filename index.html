@@ -18,6 +18,9 @@
   <!-- Swiper -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 
+  <!-- Flatpickr CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
   <!-- CSS -->
   <link rel="stylesheet" href="css/reset.css">
   <link rel="stylesheet" href="css/variables.css">
@@ -473,13 +476,38 @@
       <div class="constructor-grid fade-up">
         <div class="constructor-form">
 
+          <!-- Даты поездки -->
+          <div class="constructor-block">
+            <div class="constructor-block-title">📅 Даты поездки</div>
+            <div class="constructor-dates-inputs">
+              <div class="date-input-wrapper">
+                <label for="const-checkin">Заезд</label>
+                <input type="date" id="const-checkin" class="constructor-date-input">
+              </div>
+              <div class="date-input-wrapper">
+                <label for="const-checkout">Выезд</label>
+                <input type="date" id="const-checkout" class="constructor-date-input">
+              </div>
+            </div>
+          </div>
+
+          <!-- Гости -->
+          <div class="constructor-block">
+            <div class="constructor-block-title">👥 Количество гостей</div>
+            <div class="constructor-guests-control">
+              <button class="constructor-nights-btn" id="guests-minus" type="button" aria-label="Уменьшить">−</button>
+              <div class="constructor-nights-value" id="guests-value">2</div>
+              <button class="constructor-nights-btn" id="guests-plus" type="button" aria-label="Увеличить">+</button>
+            </div>
+          </div>
+
           <!-- Тип номера -->
           <div class="constructor-block">
             <div class="constructor-block-title">🏠 Тип номера</div>
             <div class="constructor-options">
-              <div class="constructor-option" data-room="twin">Стандарт Twin</div>
-              <div class="constructor-option" data-room="queen">Стандарт Queen</div>
+              <div class="constructor-option" data-room="twin">Стандарт</div>
               <div class="constructor-option" data-room="comfort">Комфорт</div>
+              <div class="constructor-option" data-room="family">Семейный</div>
             </div>
           </div>
 
@@ -487,73 +515,84 @@
           <div class="constructor-block">
             <div class="constructor-block-title">🍽 Питание</div>
             <div class="constructor-options">
-              <div class="constructor-option" data-meal="none">Без питания</div>
               <div class="constructor-option" data-meal="breakfast">Завтраки</div>
-              <div class="constructor-option" data-meal="half">Полупансион</div>
-              <div class="constructor-option" data-meal="full">Всё включено</div>
-            </div>
-          </div>
-
-          <!-- Ночи -->
-          <div class="constructor-block">
-            <div class="constructor-block-title">🌙 Количество ночей</div>
-            <div class="constructor-nights">
-              <button class="constructor-nights-btn" id="nights-minus" aria-label="Уменьшить">−</button>
-              <div class="constructor-nights-value" id="nights-value">3</div>
-              <button class="constructor-nights-btn" id="nights-plus" aria-label="Увеличить">+</button>
-            </div>
-          </div>
-
-          <!-- Гости -->
-          <div class="constructor-block">
-            <div class="constructor-block-title">👥 Количество гостей</div>
-            <div class="constructor-nights">
-              <button class="constructor-nights-btn" id="guests-minus" aria-label="Уменьшить">−</button>
-              <div class="constructor-nights-value" id="guests-value">2</div>
-              <button class="constructor-nights-btn" id="guests-plus" aria-label="Увеличить">+</button>
+              <div class="constructor-option" data-meal="full">3-разовое</div>
+              <div class="constructor-option" data-meal="special">Спец. рацион</div>
             </div>
           </div>
 
           <!-- Дополнительно -->
-          <div class="constructor-block">
+          <div class="constructor-block full-width">
             <div class="constructor-block-title">✨ Дополнительные опции</div>
             <div class="constructor-extras">
               <div class="constructor-extra">
                 <div class="constructor-extra-left">
                   <div class="constructor-extra-icon">🏊</div>
-                  <div class="constructor-extra-name">Спорт-блок (бассейн 25м, зал, поле)</div>
+                  <div class="constructor-extra-name">Бассейн и зал</div>
                 </div>
-                <div class="constructor-extra-price">+800 сом/сут</div>
-                <div class="constructor-toggle" data-extra="sport" role="switch" aria-label="Спорт-блок" tabindex="0">
+                <div class="constructor-extra-right">
+                  <div class="constructor-extra-price">+800 сом/сут</div>
+                  <div class="constructor-toggle" data-extra="pool_gym" role="switch" aria-label="Бассейн и зал" tabindex="0">
+                  </div>
                 </div>
-              </div>
-              <div class="constructor-extra">
-                <div class="constructor-extra-left">
-                  <div class="constructor-extra-icon">🏔</div>
-                  <div class="constructor-extra-name">Выездные экскурсии (Каньон Сказка, Геопарк)</div>
-                </div>
-                <div class="constructor-extra-price">+1 200 сом/сут</div>
-                <div class="constructor-toggle" data-extra="excursion" role="switch" aria-label="Экскурсии"
-                  tabindex="0"></div>
               </div>
               <div class="constructor-extra">
                 <div class="constructor-extra-left">
                   <div class="constructor-extra-icon">🎮</div>
-                  <div class="constructor-extra-name">Game Zone / PS Room доступ</div>
+                  <div class="constructor-extra-name">Game Zone</div>
                 </div>
-                <div class="constructor-extra-price">+500 сом/сут</div>
-                <div class="constructor-toggle" data-extra="gamezone" role="switch" aria-label="Game Zone" tabindex="0">
+                <div class="constructor-extra-right">
+                  <div class="constructor-extra-price">+500 сом/сут</div>
+                  <div class="constructor-toggle" data-extra="gamezone" role="switch" aria-label="Game Zone" tabindex="0">
+                  </div>
                 </div>
               </div>
               <div class="constructor-extra">
                 <div class="constructor-extra-left">
-                  <div class="constructor-extra-icon">🚐</div>
-                  <div class="constructor-extra-name">Трансфер из Бишкека / Каракола</div>
+                  <div class="constructor-extra-icon">🧒</div>
+                  <div class="constructor-extra-name">Аниматор</div>
                 </div>
-                <div class="constructor-extra-price">+1 500 сом</div>
-                <div class="constructor-toggle" data-extra="transfer" role="switch" aria-label="Трансфер" tabindex="0">
+                <div class="constructor-extra-right">
+                  <div class="constructor-extra-price">+600 сом/сут</div>
+                  <div class="constructor-toggle" data-extra="kids_animator" role="switch" aria-label="Аниматор" tabindex="0">
+                  </div>
                 </div>
               </div>
+              <div class="constructor-extra">
+                <div class="constructor-extra-left">
+                  <div class="constructor-extra-icon">💻</div>
+                  <div class="constructor-extra-name">Коворкинг</div>
+                </div>
+                <div class="constructor-extra-right">
+                  <div class="constructor-extra-price">+400 сом/сут</div>
+                  <div class="constructor-toggle" data-extra="coworking" role="switch" aria-label="Коворкинг" tabindex="0">
+                  </div>
+                </div>
+              </div>
+              <div class="constructor-extra">
+                <div class="constructor-extra-left">
+                  <div class="constructor-extra-icon">💆</div>
+                  <div class="constructor-extra-name">Массаж</div>
+                </div>
+                <div class="constructor-extra-right">
+                  <div class="constructor-extra-price">+1 500 сом/сут</div>
+                  <div class="constructor-toggle" data-extra="massage" role="switch" aria-label="Массаж" tabindex="0">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Экскурсии -->
+          <div class="constructor-block full-width">
+            <div class="constructor-block-title">🏔 Экскурсия (на всю группу)</div>
+            <div class="constructor-select-wrapper">
+              <select id="constructor-excursion" class="form-select form-select--dark">
+                <option value="none">Без экскурсии</option>
+                <option value="skazka">Каньон «Сказка» (+2 000 сом/чел)</option>
+                <option value="barskoon">Водопады Барскоон (+2 500 сом/чел)</option>
+                <option value="jety_oguz">Ущелье Джети-Огуз (+3 000 сом/чел)</option>
+              </select>
             </div>
           </div>
 
@@ -570,6 +609,10 @@
           <div class="constructor-summary-line">
             <span>Питание (<span id="sum-meal-label">Без питания</span>)</span>
             <span id="sum-meal">0 сом</span>
+          </div>
+          <div class="constructor-summary-line">
+            <span>Экскурсия (<span id="sum-excursion-label">Без экскурсии</span>)</span>
+            <span id="sum-excursion">0 сом</span>
           </div>
           <div class="constructor-summary-line">
             <span>Опции</span>
@@ -1457,6 +1500,10 @@
       }
     });
   </script>
+  <!-- Flatpickr JS -->
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
+
   <script src="js/content-loader.js"></script>
   <script src="js/main.js"></script>
   <script src="js/home.js"></script>
