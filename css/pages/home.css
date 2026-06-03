@@ -10,6 +10,7 @@
   align-items: flex-end;
   background: var(--color-bg-dark);
   z-index: 10;
+  overflow: hidden;
 }
 
 .hero-bg {
@@ -20,6 +21,8 @@
 
 .hero-bg-img,
 .hero-bg img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -27,6 +30,8 @@
 }
 
 .hero-bg-placeholder {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   background: linear-gradient(160deg, #0D1E28 0%, #1A3A4A 40%, #2d6d7a 80%, #4E8B8B 100%);

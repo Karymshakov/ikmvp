@@ -745,6 +745,14 @@
       .replace-images-grid {
         grid-template-columns: 1fr;
       }
+
+      .room-images-toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .room-images-toolbar .btn {
+        width: 100% !important;
+      }
     }
 
     .replace-card {
@@ -755,6 +763,72 @@
       border: 1px dashed var(--color-border);
       padding: 1.25rem;
       border-radius: var(--radius-sm);
+    }
+
+    .room-images-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 0.6rem;
+      align-items: stretch;
+      margin-bottom: 0.6rem;
+    }
+
+    .room-images-toolbar .form-input {
+      min-width: 0;
+    }
+
+    .room-images-preview {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .room-image-chip {
+      position: relative;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .room-image-chip img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      display: block;
+    }
+
+    .room-image-chip-label {
+      padding: 0.45rem 0.55rem;
+      font-size: 0.72rem;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .room-image-chip-remove {
+      position: absolute;
+      top: 0.35rem;
+      right: 0.35rem;
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 90, 90, 0.96);
+      color: #fff;
+      cursor: pointer;
+      line-height: 1;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .room-images-hint {
+      font-size: 0.78rem;
+      color: var(--color-text-muted);
+      line-height: 1.5;
     }
 
     /* --- MODALS --- */
@@ -1658,15 +1732,17 @@
 
           <div class="form-group">
             <label class="form-label">Изображения номера (до 3 путей, через запятую)</label>
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+            <div class="room-images-toolbar">
               <input type="text" id="room-images-input" class="form-input"
-                placeholder="css/media/nomadsPic/twin1.jpg, ..." required style="flex:1;min-width:200px;">
+                placeholder="css/media/nomadsPic/twin1.jpg, ..." required>
               <button type="button" class="btn btn-secondary" id="room-img-upload-btn"
-                style="width:auto;padding:0 1rem;font-size:0.85rem">Загрузить с ПК</button>
+                style="width:auto;padding:0 1rem;font-size:0.85rem;white-space:nowrap;">Загрузить с ПК</button>
               <button type="button" class="btn btn-secondary"
                 onclick="openGallerySelectModal('room-images-input', true)"
-                style="width:auto;padding:0 1rem;font-size:0.85rem">Выбрать из галереи</button>
+                style="width:auto;padding:0 1rem;font-size:0.85rem;white-space:nowrap;">Выбрать из галереи</button>
             </div>
+            <div class="room-images-hint">Можно выбрать до 3 изображений. Кнопка с ПК добавляет URL автоматически, а галерея позволяет быстро выбрать готовые фото.</div>
+            <div class="room-images-preview" id="room-images-preview"></div>
           </div>
 
           <div class="form-group">
@@ -1727,6 +1803,7 @@
   <!-- ==========================================
        CLIENT SCRIPT
        ========================================== -->
+  <script src="js/dialogs.js"></script>
   <script>
     // Configuration
     const API_URL = '/api';
@@ -1815,6 +1892,12 @@
       setupFileInput('upload-home-about-img-btn', 'home-about-img', '');
       setupFileInput('item-img-upload-btn', 'item-img-input', '');
       setupFileInput('room-img-upload-btn', 'room-images-input', 'nomadsPic');
+
+      const roomImagesInput = document.getElementById('room-images-input');
+      if (roomImagesInput && !roomImagesInput.dataset.previewBound) {
+        roomImagesInput.dataset.previewBound = 'true';
+        roomImagesInput.addEventListener('input', renderRoomImagesPreview);
+      }
     }
 
     // --- TAB SWITCHER ---
@@ -2734,12 +2817,53 @@
         document.getElementById('room-id').value = '';
       }
 
+      renderRoomImagesPreview();
       modal.style.display = 'flex';
     };
 
     window.closeRoomModal = function () {
       document.getElementById('room-modal').style.display = 'none';
     };
+
+    function getRoomImageList() {
+      const input = document.getElementById('room-images-input');
+      if (!input) return [];
+      return input.value.split(',').map(item => item.trim()).filter(Boolean);
+    }
+
+    function renderRoomImagesPreview() {
+      const preview = document.getElementById('room-images-preview');
+      const input = document.getElementById('room-images-input');
+      if (!preview || !input) return;
+
+      const images = Array.from(new Set(getRoomImageList())).slice(0, 3);
+      const normalizedValue = images.join(', ');
+      if (input.value.trim() !== normalizedValue) {
+        input.value = normalizedValue;
+      }
+      preview.innerHTML = '';
+
+      if (images.length === 0) {
+        preview.innerHTML = '<div style="grid-column:1/-1;color:var(--color-text-muted);font-size:0.85rem;padding:0.5rem 0;">Пока нет изображений. Добавьте фото с ПК или выберите их из галереи.</div>';
+        return;
+      }
+
+      images.slice(0, 3).forEach((url, index) => {
+        const chip = document.createElement('div');
+        chip.className = 'room-image-chip';
+        chip.innerHTML = `
+          <button type="button" class="room-image-chip-remove" title="Удалить фото" aria-label="Удалить фото">×</button>
+          <img src="${url}" alt="Фото ${index + 1}">
+          <div class="room-image-chip-label" title="${url}">${index + 1}. ${url}</div>
+        `;
+        chip.querySelector('.room-image-chip-remove').addEventListener('click', () => {
+          const nextImages = getRoomImageList().filter(item => item !== url);
+          input.value = nextImages.join(', ');
+          renderRoomImagesPreview();
+        });
+        preview.appendChild(chip);
+      });
+    }
 
     document.getElementById('room-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -2806,6 +2930,16 @@
           btn.textContent = 'Загрузка...';
           btn.disabled = true;
 
+          if (inputId === 'room-images-input') {
+            const currentImages = input.value.split(',').map(item => item.trim()).filter(Boolean);
+            if (currentImages.length >= 3) {
+              alert('Для номера можно добавить максимум 3 изображения.');
+              btn.textContent = originalText;
+              btn.disabled = false;
+              return;
+            }
+          }
+
           try {
             const res = await fetch(`/api/admin/upload?folder=${encodeURIComponent(folder)}`, {
               method: 'POST',
@@ -2818,12 +2952,12 @@
 
             if (data.ok) {
               if (inputId === 'room-images-input') {
-                const currentVal = input.value.trim();
-                if (currentVal) {
-                  input.value = currentVal + ', ' + data.url;
-                } else {
-                  input.value = data.url;
+                const currentImages = input.value.split(',').map(item => item.trim()).filter(Boolean);
+                if (!currentImages.includes(data.url)) {
+                  currentImages.push(data.url);
+                  input.value = currentImages.join(', ');
                 }
+                renderRoomImagesPreview();
               } else {
                 input.value = data.url;
               }
@@ -2861,6 +2995,9 @@
 
     window.closeGallerySelectModal = function () {
       document.getElementById('gallery-select-modal').style.display = 'none';
+      if (currentGalleryTargetInput && currentGalleryTargetInput.id === 'room-images-input') {
+        renderRoomImagesPreview();
+      }
       currentGalleryTargetInput = null;
     };
 

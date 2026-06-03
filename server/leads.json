@@ -63,5 +63,17 @@
     "guests": "2",
     "room_type": "",
     "comment": ""
+  },
+  {
+    "id": 6,
+    "timestamp": "2026-06-03T15:51:18.263Z",
+    "type": "booking",
+    "name": "Даниил",
+    "phone": "+99650000000",
+    "checkin": "2026-06-04",
+    "checkout": "2026-06-07",
+    "guests": "50",
+    "room_type": "",
+    "comment": ""
   }
 ]
